@@ -162,7 +162,7 @@ public class SegmentedMixinHelper {
 		level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState));
 
 		ItemStack stack = player.getItemInHand(hand);
-		player.swing(hand, stack.getInteractAnimation(), false);
+		player.swing(hand, false);
 		player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
 
 		stack.consume(1, player);
