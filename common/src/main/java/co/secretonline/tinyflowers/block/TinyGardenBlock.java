@@ -6,6 +6,7 @@ import java.util.function.BiFunction;
 
 import co.secretonline.tinyflowers.block.entity.TinyGardenBlockEntity;
 import co.secretonline.tinyflowers.helper.SegmentedMixinHelper;
+import com.mojang.serialization.MapCodec;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
@@ -49,6 +50,7 @@ import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
 public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBlock {
+	public static final MapCodec<TinyGardenBlock> CODEC = simpleCodec(TinyGardenBlock::new);
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
 
 	private static final BiFunction<Direction, Integer, VoxelShape> FACING_AND_AMOUNT_TO_SHAPE = Util.memoize(
@@ -274,18 +276,19 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 	}
 
 	@Override
-	public boolean isValidBonemealTarget(LevelReader levelReader, @NonNull BlockPos blockPos, @NonNull BlockState blockState, @NonNull BonemealSource bonemealSource) {
-		return levelReader.getBlockEntity(blockPos) instanceof TinyGardenBlockEntity;
+	public boolean isBonemealSuccess(Level level, @NonNull RandomSource randomSource, @NonNull BlockPos pos, @NonNull BlockState blockState) {
+		return level.getBlockEntity(pos) instanceof TinyGardenBlockEntity;
 	}
 
 	@Override
-	public boolean isBonemealSuccess(Level level, @NonNull RandomSource randomSource, @NonNull BlockPos blockPos, @NonNull BlockState blockState, @NonNull BonemealSource bonemealSource) {
-		return level.getBlockEntity(blockPos) instanceof TinyGardenBlockEntity;
+	public boolean isValidBonemealTarget(LevelReader level, @NonNull BlockPos pos, @NonNull BlockState blockState) {
+		return level.getBlockEntity(pos) instanceof TinyGardenBlockEntity;
 	}
 
 	@Override
-	public void performBonemeal(ServerLevel serverLevel, @NonNull RandomSource randomSource, @NonNull BlockPos blockPos, @NonNull BlockState blockState, @NonNull BonemealSource bonemealSource) {
-		if (!(serverLevel.getBlockEntity(blockPos) instanceof TinyGardenBlockEntity gardenBlockEntity)) {
+	public void performBonemeal(ServerLevel serverLevel, @NonNull RandomSource randomSource, @NonNull BlockPos pos,
+															@NonNull BlockState blockState) {
+		if (!(serverLevel.getBlockEntity(pos) instanceof TinyGardenBlockEntity gardenBlockEntity)) {
 			return;
 		}
 
@@ -308,7 +311,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 					.set(ModComponents.TINY_FLOWER.get(), new TinyFlowerComponent(randomId))
 					.build());
 
-			popResource(serverLevel, blockPos, stack);
+			popResource(serverLevel, pos, stack);
 		}
 	}
 
@@ -368,6 +371,12 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 				(gardenBlockEntity.getFlower(2) != null ? 4 : 0) +
 				(gardenBlockEntity.getFlower(3) != null ? 8 : 0);
 	}
+
+	@Override
+	protected @NonNull MapCodec<? extends BaseEntityBlock> codec() {
+		return CODEC;
+	}
+
 
 	@Nullable
 	@Override
