@@ -20,15 +20,15 @@ public class NeoForgeBlockTagProvider extends BlockTagsProvider {
 
 	@Override
 	protected void addTags(HolderLookup.@NonNull Provider provider) {
-		this.tag(BlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
-		this.tag(BlockTags.BEE_ATTRACTIVE).add(ModBlocks.TINY_GARDEN_KEY);
-		this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_KEY);
-		this.tag(Tags.Blocks.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
+		this.tag(BlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		this.tag(BlockTags.BEE_ATTRACTIVE).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		this.tag(Tags.Blocks.FLOWERS).add(ModBlocks.TINY_GARDEN_BLOCK.get());
 
-		tag(ModBlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.SUPPORTS_VEGETATION);
+		this.tag(ModBlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.SUPPORTS_VEGETATION);
 
 		// Compat
-		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("farmersdelight", "unaffected_by_rich_soil"))).add(ModBlocks.TINY_GARDEN_KEY);
-		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("botania", "agricarnation/growth_excluded"))).add(ModBlocks.TINY_GARDEN_KEY);
+		this.tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("farmersdelight", "unaffected_by_rich_soil"))).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		this.tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("botania", "agricarnation/growth_excluded"))).add(ModBlocks.TINY_GARDEN_BLOCK.get());
 	}
 }

@@ -21,15 +21,14 @@ public class FabricBlockTagProvider extends FabricTagsProvider.BlockTagsProvider
 
 	@Override
 	protected void addTags(HolderLookup.@NonNull Provider wrapperLookup) {
-		tag(BlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
-		tag(BlockTags.BEE_ATTRACTIVE).add(ModBlocks.TINY_GARDEN_KEY);
-		tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_KEY);
-		tag(ConventionalBlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
-
-		tag(ModBlockTags.SUPPORTS_VEGETATION).forceAddTag(BlockTags.SUPPORTS_VEGETATION);
+		valueLookupBuilder(BlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		valueLookupBuilder(BlockTags.BEE_ATTRACTIVE).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		valueLookupBuilder(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		valueLookupBuilder(ConventionalBlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		valueLookupBuilder(ModBlockTags.SUPPORTS_VEGETATION).forceAddTag(BlockTags.SUPPORTS_VEGETATION);
 
 		// Compat
-		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("farmersdelight", "unaffected_by_rich_soil"))).add(ModBlocks.TINY_GARDEN_KEY);
-		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("botania", "agricarnation/growth_excluded"))).add(ModBlocks.TINY_GARDEN_KEY);
+		valueLookupBuilder(ModBlockTags.create(Identifier.fromNamespaceAndPath("farmersdelight", "unaffected_by_rich_soil"))).add(ModBlocks.TINY_GARDEN_BLOCK.get());
+		valueLookupBuilder(ModBlockTags.create(Identifier.fromNamespaceAndPath("botania", "agricarnation/growth_excluded"))).add(ModBlocks.TINY_GARDEN_BLOCK.get());
 	}
 }
