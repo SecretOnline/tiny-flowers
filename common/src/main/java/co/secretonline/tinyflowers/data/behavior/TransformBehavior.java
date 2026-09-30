@@ -18,7 +18,6 @@ import net.minecraft.world.attribute.EnvironmentAttributes;
 import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.saveddata.WeatherData;
 import net.minecraft.world.phys.Vec3;
 import org.jspecify.annotations.NonNull;
 
@@ -218,11 +217,10 @@ public record TransformBehavior(When when, Identifier turnsInto,
 					return false;
 				}
 
-				WeatherData weatherData = level.getWeatherData();
-				if (weatherData.isThundering() && this.precipitation == Precipitation.THUNDERSTORM) {
+				if (level.isThundering() && this.precipitation == Precipitation.THUNDERSTORM) {
 					return true;
 				}
-				if (!weatherData.isRaining()) {
+				if (!level.isRaining()) {
 					return false;
 				}
 

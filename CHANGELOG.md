@@ -20,8 +20,6 @@ The versioning scheme is listed in the README.
 
 ### Added
 
-- Tiny Golden Dandelion
-  - Should this have been added when 26.1 released? Yes. Is it here now? Also yes.
 - For mod developers
   - Added a new generic `transform` behavior.
     - The `when` property can now be built with many conditions combined with simple boolean logic.
@@ -76,6 +74,12 @@ The versioning scheme is listed in the README.
 - Using Tiny Flowers on ones that are already placed now correctly plays the item interaction animation.
 
 ## v2.1.0 - 2026-10-17
+
+### Known Issues
+
+- This is the first 2.x.x release for 1.21.1 and 1.21.11. It is **not** compatible with existing worlds.
+  - Upgrading an existing world will cause all Tiny Flowers items and blocks to disappear from your world.
+- Only one type of tint can exist per flower model part. If a model part declares multiple `tintindex` values in its definition, the first one will be used.
 
 ### Added
 
