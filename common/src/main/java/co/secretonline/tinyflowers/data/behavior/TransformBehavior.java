@@ -5,26 +5,21 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.TrailParticleOption;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.ExtraCodecs;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
-import net.minecraft.util.TriState;
-import net.minecraft.world.attribute.EnvironmentAttributes;
-import net.minecraft.world.level.MoonPhase;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
-import org.jspecify.annotations.NonNull;
+import net.minecraft.world.level.levelgen.Heightmap;
+import org.jetbrains.annotations.NotNull;
 
 import java.util.List;
 import java.util.Optional;
 
-public record TransformBehavior(When when, Identifier turnsInto,
+public record TransformBehavior(When when, ResourceLocation turnsInto,
 																Optional<ParticleDefinition> particles, Optional<Sounds> sounds) implements Behavior {
 
 	@Override
@@ -53,7 +48,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 		.mapCodec(instance -> instance
 			.group(
 				TransformBehavior.When.CODEC.fieldOf("when").forGetter(TransformBehavior::when),
-				Identifier.CODEC.fieldOf("turns_into").forGetter(TransformBehavior::turnsInto),
+				ResourceLocation.CODEC.fieldOf("turns_into").forGetter(TransformBehavior::turnsInto),
 				ParticleDefinition.CODEC.optionalFieldOf("particles").forGetter(TransformBehavior::particles),
 				Sounds.CODEC.optionalFieldOf("sounds").forGetter(TransformBehavior::sounds))
 			.apply(instance, TransformBehavior::new));
@@ -67,7 +62,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 
 		MapCodec<? extends When> getMapCodec();
 
-		Codec<When> CODEC = new ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends When>>()
+		Codec<When> CODEC = new LateBoundIdMapper<String, MapCodec<? extends When>>()
 			.put("not", WhenNot.MAP_CODEC)
 			.put("or", WhenOr.MAP_CODEC)
 			.put("and", WhenAnd.MAP_CODEC)
@@ -156,7 +151,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 				}
 
 				@Override
-				public @NonNull String getSerializedName() {
+				public @NotNull String getSerializedName() {
 					return name;
 				}
 
@@ -165,12 +160,12 @@ public record TransformBehavior(When when, Identifier turnsInto,
 
 			@Override
 			public boolean shouldActivate(TinyFlowerHolder flowerHolder, int index, BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-				TriState eyeblossomTriState = level.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, pos);
-				if (eyeblossomTriState == TriState.DEFAULT) {
+				if (level.dimensionType().hasFixedTime()) {
 					return false;
 				}
 
-				boolean isNight = eyeblossomTriState.toBoolean(false);
+				long timeOfDay = level.getDayTime() % 24_000;
+				boolean isNight = timeOfDay > 13_000 && timeOfDay < 23_000;
 
 				return isNight
 					? time == Time.NIGHT
@@ -204,7 +199,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 				}
 
 				@Override
-				public @NonNull String getSerializedName() {
+				public @NotNull String getSerializedName() {
 					return name;
 				}
 
@@ -213,10 +208,6 @@ public record TransformBehavior(When when, Identifier turnsInto,
 
 			@Override
 			public boolean shouldActivate(TinyFlowerHolder flowerHolder, int index, BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-				if (!level.canHaveWeather()) {
-					return false;
-				}
-
 				if (level.isThundering() && this.precipitation == Precipitation.THUNDERSTORM) {
 					return true;
 				}
@@ -228,8 +219,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 					return true;
 				}
 
-
-				Biome.Precipitation precipitationAt = level.precipitationAt(pos);
+				Biome.Precipitation precipitationAt = this.precipitationAt(level, pos);
 				if (precipitationAt == Biome.Precipitation.RAIN) {
 					return this.precipitation == Precipitation.RAIN_AT;
 				}
@@ -238,6 +228,19 @@ public record TransformBehavior(When when, Identifier turnsInto,
 				}
 
 				return false;
+			}
+
+			public Biome.Precipitation precipitationAt(ServerLevel level, BlockPos pos) {
+				if (!level.isRaining()) {
+					return Biome.Precipitation.NONE;
+				} else if (!level.canSeeSky(pos)) {
+					return Biome.Precipitation.NONE;
+				} else if (level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, pos).getY() > pos.getY()) {
+					return Biome.Precipitation.NONE;
+				} else {
+					Biome biome = level.getBiome(pos).value();
+					return biome.getPrecipitationAt(pos);
+				}
 			}
 
 			public static final MapCodec<WhenPrecipitation> MAP_CODEC = RecordCodecBuilder
@@ -256,7 +259,11 @@ public record TransformBehavior(When when, Identifier turnsInto,
 
 			@Override
 			public boolean shouldActivate(TinyFlowerHolder flowerHolder, int index, BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-				MoonPhase worldPhase = level.environmentAttributes().getValue(EnvironmentAttributes.MOON_PHASE, pos);
+				if (level.dimensionType().hasFixedTime()) {
+					return false;
+				}
+
+				MoonPhase worldPhase = MoonPhase.values()[level.getMoonPhase()];
 				return worldPhase == phase;
 			}
 
@@ -270,6 +277,41 @@ public record TransformBehavior(When when, Identifier turnsInto,
 			public MapCodec<? extends When> getMapCodec() {
 				return MAP_CODEC;
 			}
+
+			public enum MoonPhase implements StringRepresentable {
+				FULL_MOON(0, "full_moon"),
+				WANING_GIBBOUS(1, "waning_gibbous"),
+				THIRD_QUARTER(2, "third_quarter"),
+				WANING_CRESCENT(3, "waning_crescent"),
+				NEW_MOON(4, "new_moon"),
+				WAXING_CRESCENT(5, "waxing_crescent"),
+				FIRST_QUARTER(6, "first_quarter"),
+				WAXING_GIBBOUS(7, "waxing_gibbous");
+
+				public static final Codec<MoonPhase> CODEC = StringRepresentable.fromEnum(MoonPhase::values);
+				public static final int COUNT = values().length;
+				public static final int PHASE_LENGTH = 24000;
+				private final int index;
+				private final String name;
+
+				MoonPhase(final int index, final String name) {
+					this.index = index;
+					this.name = name;
+				}
+
+				public int index() {
+					return this.index;
+				}
+
+				public int startTick() {
+					return this.index * 24000;
+				}
+
+				@Override
+				public @NotNull String getSerializedName() {
+					return this.name;
+				}
+			}
 		}
 	}
 
@@ -278,7 +320,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 
 		MapCodec<? extends ParticleDefinition> getMapCodec();
 
-		Codec<ParticleDefinition> CODEC = new ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends ParticleDefinition>>()
+		Codec<ParticleDefinition> CODEC = new LateBoundIdMapper<String, MapCodec<? extends ParticleDefinition>>()
 			.put("trail", Trail.MAP_CODEC)
 			.codec(Codec.STRING)
 			.dispatch(ParticleDefinition::getMapCodec, (mapCodec) -> mapCodec);
@@ -286,14 +328,7 @@ public record TransformBehavior(When when, Identifier turnsInto,
 		record Trail(Integer particleColor) implements ParticleDefinition {
 			@Override
 			public void spawnParticles(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource, boolean isRandomTick) {
-				Vec3 center = Vec3.atCenterOf(blockPos);
-				double scale = 0.5 + randomSource.nextDouble();
-				Vec3 random = new Vec3(randomSource.nextDouble() - 0.5, randomSource.nextDouble() + 1.0,
-					randomSource.nextDouble() - 0.5);
-				Vec3 position = center.add(random.scale(scale));
-				TrailParticleOption trailParticleOption = new TrailParticleOption(position, this.particleColor,
-					(int) (20.0 * scale));
-				serverLevel.sendParticles(trailParticleOption, center.x, center.y, center.z, 1, 0.0, 0.0, 0.0, 0.0);
+				// 1.21.1 has no Trail particle type, so this does nothing.
 			}
 
 			public static final MapCodec<Trail> MAP_CODEC = RecordCodecBuilder
@@ -309,10 +344,10 @@ public record TransformBehavior(When when, Identifier turnsInto,
 		}
 	}
 
-	public record Sounds(Identifier soundEventLong, Identifier soundEventShort) {
+	public record Sounds(ResourceLocation soundEventLong, ResourceLocation soundEventShort) {
 
 		public void play(ServerLevel serverLevel, BlockPos blockPos, RandomSource randomSource, boolean isRandomTick) {
-			Identifier soundEventId = isRandomTick ? this.soundEventLong : this.soundEventShort;
+			ResourceLocation soundEventId = isRandomTick ? this.soundEventLong : this.soundEventShort;
 			BuiltInRegistries.SOUND_EVENT.getOptional(soundEventId)
 				.ifPresent(event -> serverLevel.playSound(null, blockPos, event, SoundSource.BLOCKS, 1.0F, 1.0F));
 		}
@@ -320,8 +355,8 @@ public record TransformBehavior(When when, Identifier turnsInto,
 		public static final Codec<Sounds> CODEC = RecordCodecBuilder
 			.create(instance -> instance
 				.group(
-					Identifier.CODEC.fieldOf("sound_event_long").forGetter(Sounds::soundEventLong),
-					Identifier.CODEC.fieldOf("sound_event_short").forGetter(Sounds::soundEventShort))
+					ResourceLocation.CODEC.fieldOf("sound_event_long").forGetter(Sounds::soundEventLong),
+					ResourceLocation.CODEC.fieldOf("sound_event_short").forGetter(Sounds::soundEventShort))
 				.apply(instance, Sounds::new));
 	}
 }
