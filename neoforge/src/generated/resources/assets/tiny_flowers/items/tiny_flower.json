@@ -120,13 +120,6 @@
           "model": "tiny_flowers:item/tiny_cactus_flower"
         },
         "when": "tiny_flowers:tiny_cactus_flower"
-      },
-      {
-        "model": {
-          "type": "minecraft:model",
-          "model": "tiny_flowers:item/tiny_golden_dandelion"
-        },
-        "when": "tiny_flowers:tiny_golden_dandelion"
       }
     ],
     "fallback": {
