@@ -9,6 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -142,16 +144,27 @@ public class SegmentedMixinHelper {
 			}
 
 			gardenBlockEntity.addFlower(flowerData.id());
-
-			// Consume item, play sound, and send game event.
-			Player player = context.getPlayer();
-			SoundType soundType = blockState.getSoundType();
-			level.playSound(player, blockPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-				(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-			level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState));
-			context.getItemInHand().consume(1, player);
+			doPlacementEffects(context.getPlayer(), blockState, blockPos, level, context.getHand());
 
 			info.setReturnValue(blockState);
 		}
+	}
+
+	/**
+	 * Since this mod sort of cheats with some of its item placement (which makes integrating with random items from other
+	 * mods much easier) we have to do these things ourselves rather than relying on the game to do them.
+	 */
+	public static void doPlacementEffects(Player player, BlockState blockState, BlockPos blockPos, Level level, InteractionHand hand) {
+		SoundType soundType = blockState.getSoundType();
+		level.playSound(player, blockPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
+			(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+
+		level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState));
+
+		ItemStack stack = player.getItemInHand(hand);
+		player.swing(hand, stack.getInteractAnimation(), false);
+		player.awardStat(Stats.ITEM_USED.get(stack.getItem()));
+
+		stack.consume(1, player);
 	}
 }

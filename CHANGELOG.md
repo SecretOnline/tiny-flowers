@@ -16,6 +16,10 @@ The versioning scheme is listed in the README.
 
 ## Unreleased - DATE
 
+### Fixed
+
+- Using Tiny Flowers on ones that are already placed now correctly plays the item interaction animation.
+
 ## v2.1.0 - 2026-10-17
 
 ### Added

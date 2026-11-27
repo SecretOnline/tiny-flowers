@@ -5,9 +5,9 @@ import java.util.List;
 import java.util.function.BiFunction;
 
 import co.secretonline.tinyflowers.block.entity.TinyGardenBlockEntity;
+import co.secretonline.tinyflowers.helper.SegmentedMixinHelper;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import org.jetbrains.annotations.Nullable;
 
 import co.secretonline.tinyflowers.TinyFlowers;
 import co.secretonline.tinyflowers.item.component.GardenContentsComponent;
@@ -46,6 +46,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBlock {
 	public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -155,7 +156,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 	}
 
 	@Override
-	public @org.jspecify.annotations.Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
+	public @Nullable BlockState getStateForPlacement(BlockPlaceContext blockPlaceContext) {
 		Level level = blockPlaceContext.getLevel();
 		RegistryAccess registryAccess = level.registryAccess();
 		BlockPos blockPos = blockPlaceContext.getClickedPos();
@@ -200,14 +201,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 			}
 
 			gardenBlockEntity.addFlower(flowerData.id());
-
-			// Consume item, play sound, and send game event.
-			Player player = blockPlaceContext.getPlayer();
-			SoundType soundType = blockState.getSoundType();
-			level.playSound(player, blockPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-					(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-			level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState));
-			stack.consume(1, player);
+			SegmentedMixinHelper.doPlacementEffects(blockPlaceContext.getPlayer(), blockState, blockPos, level, blockPlaceContext.getHand());
 
 			return blockState;
 		}
@@ -249,14 +243,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 
 			gardenBlockEntity.setFromPreviousBlockState(registryAccess, blockState);
 			gardenBlockEntity.addFlower(flowerData.id());
-
-			// Consume item, play sound, and send game event.
-			Player player = blockPlaceContext.getPlayer();
-			SoundType soundType = blockState.getSoundType();
-			level.playSound(player, blockPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-					(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
-			level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState));
-			stack.consume(1, player);
+			SegmentedMixinHelper.doPlacementEffects(blockPlaceContext.getPlayer(), blockState, blockPos, level, blockPlaceContext.getHand());
 
 			return newBlockState;
 		} else {
