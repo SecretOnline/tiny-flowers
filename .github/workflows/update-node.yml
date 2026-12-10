@@ -2,7 +2,6 @@ name: Node auto-update
 
 on:
   schedule:
-    # First day of the month.
     - cron: "0 6 1 * *"
   workflow_dispatch:
 
@@ -10,44 +9,7 @@ permissions: {}
 
 jobs:
   update-node:
-    runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
-    steps:
-      - uses: step-security/harden-runner@dc2769abcc0fcfbadfc1df54081c1608579ef6b2 # v2.22.2
-        with:
-          egress-policy: audit
-
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Update schema
-        id: node-version
-        run: |
-          latest=$(curl -s https://nodejs.org/dist/index.json | jq -r 'map(select(.lts))[0].version' | sed 's/v//')
-          major=$(echo "$latest" | cut -d. -f1)
-
-          echo "latest=$latest" >> $GITHUB_OUTPUT
-          echo "major=$major" >> $GITHUB_OUTPUT
-
-      - name: Update .node-version
-        env:
-          LATEST: ${{ steps.node-version.outputs.latest }}
-        run: echo "v${LATEST}" > .node-version
-
-      - name: Create Pull Request
-        uses: peter-evans/create-pull-request@5f6978faf089d4d20b00c7766989d076bb2fc7f1 # v8.1.1
-        with:
-          add-paths: |
-            .node-version
-          commit-message: "[Auto] Update Node version"
-          branch: auto-update/schema
-          delete-branch: true
-          author: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
-          committer: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>
-          title: "[Auto] Update script Node version"
-          body: |
-            Automatic update for the version of Node being used.
+    uses: SecretOnline/minecraft-actions/.github/workflows/shared-update-node.yml@bfb40f18429a48d8997a7dad500e64702cc27d5e # v2.3.0

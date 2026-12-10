@@ -1,16 +1,27 @@
 version: 2
+registries:
+  fabric:
+    type: maven-repository
+    url: https://maven.fabricmc.net
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
       timezone: "Pacific/Auckland"
     groups:
+      minecraft-actions:
+        patterns:
+          - "SecretOnline/*"
       all:
         patterns:
           - "*"
+        exclude-patterns:
+          - "SecretOnline/*"
     cooldown:
       default-days: 7
+      exclude:
+        - "SecretOnline/*"
   - package-ecosystem: "npm"
     directory: "/misc/mod-generator"
     schedule:
@@ -27,6 +38,8 @@ updates:
     schedule:
       interval: "monthly"
       timezone: "Pacific/Auckland"
+    registries:
+      - fabric
     groups:
       all:
         patterns:
