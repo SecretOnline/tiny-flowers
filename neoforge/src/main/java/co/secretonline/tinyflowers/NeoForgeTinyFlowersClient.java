@@ -1,12 +1,13 @@
 package co.secretonline.tinyflowers;
 
-import co.secretonline.tinyflowers.block.entity.ModBlockEntities;
-import co.secretonline.tinyflowers.renderer.blockentity.TinyFlowerPotBlockEntityRenderer;
-import co.secretonline.tinyflowers.renderer.blockentity.TinyGardenBlockEntityRenderer;
+import co.secretonline.tinyflowers.platform.ClientServiceLoader;
+import co.secretonline.tinyflowers.platform.NeoForgeClientRegistryHelper;
+import co.secretonline.tinyflowers.renderer.blockentity.ModBlockEntityRenderers;
 import co.secretonline.tinyflowers.renderer.item.ModSelectItemModelProperties;
 import co.secretonline.tinyflowers.resources.NeoForgeTinyFlowerResourceLoader;
 import net.minecraft.resources.Identifier;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
@@ -18,15 +19,15 @@ import net.neoforged.neoforge.client.resources.VanillaClientListeners;
 public class NeoForgeTinyFlowersClient {
 	private static final NeoForgeTinyFlowerResourceLoader tinyFlowerResourceLoader = new NeoForgeTinyFlowerResourceLoader();
 
-	@SubscribeEvent
-	public static void registerSelectProperties(RegisterSelectItemModelPropertyEvent event) {
-		event.register(ModSelectItemModelProperties.TINY_FLOWER_PROPERTY_ID, ModSelectItemModelProperties.TINY_FLOWER_PROPERTY);
-	}
+	public NeoForgeTinyFlowersClient(IEventBus modBus) {
+		ModBlockEntityRenderers.initialize();
+		ModSelectItemModelProperties.initialize();
 
-	@SubscribeEvent
-	public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-		event.registerBlockEntityRenderer(ModBlockEntities.TINY_GARDEN_BLOCK_ENTITY.get(), TinyGardenBlockEntityRenderer::new);
-		event.registerBlockEntityRenderer(ModBlockEntities.TINY_FLOWER_POT_BLOCK_ENTITY.get(), TinyFlowerPotBlockEntityRenderer::new);
+		if (ClientServiceLoader.REGISTRY instanceof NeoForgeClientRegistryHelper neoForgeRegistryHelper) {
+			neoForgeRegistryHelper.registerToBus(modBus);
+		} else {
+			throw new NullPointerException("Registry helper was not for NeoForge");
+		}
 	}
 
 	@SubscribeEvent

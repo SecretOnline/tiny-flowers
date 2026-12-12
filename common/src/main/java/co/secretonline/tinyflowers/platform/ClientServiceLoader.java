@@ -6,6 +6,8 @@ public class ClientServiceLoader {
 
 	public static final FlowerModelHelper FLOWER_MODELS = load(FlowerModelHelper.class);
 
+	public static final ClientRegistryHelper REGISTRY = load(ClientRegistryHelper.class);
+
 	public static <T> T load(Class<T> clazz) {
 		return ServiceLoader.load(clazz, clazz.getClassLoader())
 				.findFirst()

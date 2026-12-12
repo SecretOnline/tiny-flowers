@@ -8,7 +8,7 @@ import co.secretonline.tinyflowers.item.ModCreativeModeTabs;
 import co.secretonline.tinyflowers.item.ModItems;
 import co.secretonline.tinyflowers.item.component.ModComponents;
 import co.secretonline.tinyflowers.item.crafting.ModRecipeSerializers;
-import co.secretonline.tinyflowers.platform.NeoForgeRegistryHelper;
+import co.secretonline.tinyflowers.platform.NeoForgeServerRegistryHelper;
 import co.secretonline.tinyflowers.platform.ServerServiceLoader;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,7 +27,7 @@ public class NeoForgeTinyFlowers {
 		ModRecipeSerializers.initialize();
 		ModCreativeModeTabs.initialize();
 
-		if (ServerServiceLoader.REGISTRY instanceof NeoForgeRegistryHelper neoForgeRegistryHelper) {
+		if (ServerServiceLoader.REGISTRY instanceof NeoForgeServerRegistryHelper neoForgeRegistryHelper) {
 			neoForgeRegistryHelper.registerToBus(modBus);
 		} else {
 			throw new NullPointerException("Registry helper was not for NeoForge");

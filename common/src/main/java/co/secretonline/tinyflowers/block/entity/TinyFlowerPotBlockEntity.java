@@ -4,7 +4,7 @@ import co.secretonline.tinyflowers.data.TinyFlowerHolder;
 import co.secretonline.tinyflowers.item.component.ModComponents;
 import co.secretonline.tinyflowers.item.component.TinyFlowerComponent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap.Builder;
 import net.minecraft.nbt.CompoundTag;
@@ -72,8 +72,8 @@ public class TinyFlowerPotBlockEntity extends BlockEntity implements TinyFlowerH
 	}
 
 	@Override
-	public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registryLookup) {
-		return saveWithoutMetadata(registryLookup);
+	public @NonNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider registries) {
+		return saveWithoutMetadata(registries);
 	}
 
 	@Override

@@ -2,13 +2,12 @@ package co.secretonline.tinyflowers.block;
 
 import co.secretonline.tinyflowers.TinyFlowers;
 import co.secretonline.tinyflowers.platform.ServerServiceLoader;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
@@ -24,7 +23,7 @@ public class ModBlocks {
 		() -> new TinyGardenBlock(BlockBehaviour.Properties.of()
 			.mapColor(MapColor.PLANT)
 			.noCollision()
-			.sound(SoundType.PINK_PETALS)
+			.sound(BlockSoundSets.PINK_PETALS)
 			.pushReaction(PushReaction.POPPED)
 			.randomTicks()
 			.setId(TINY_GARDEN_KEY)));

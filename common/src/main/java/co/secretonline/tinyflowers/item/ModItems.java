@@ -7,7 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.util.CommonColors;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ShearsItem;
 import net.minecraft.world.item.component.DyedItemColor;
@@ -26,9 +26,9 @@ public class ModItems {
 				.setId(FLORISTS_SHEARS_KEY)
 				.stacksTo(1)
 				.durability(238)
-				.component(DataComponents.TOOL, ShearsItem.createToolProperties())
+				.delayedComponent(DataComponents.TOOL, ShearsItem::createToolProperties)
 				.component(DataComponents.DYED_COLOR,
-					new DyedItemColor(DyeColor.RED.getTextureDiffuseColor()))));
+					new DyedItemColor(CommonColors.TEXTURE_TINT_COLORS.red()))));
 
 	public static final Identifier TINY_FLOWER_ID = TinyFlowers.id("tiny_flower");
 	public static final ResourceKey<Item> TINY_FLOWER_KEY = ResourceKey.create(Registries.ITEM, TINY_FLOWER_ID);

@@ -12,7 +12,7 @@ import net.minecraft.client.data.models.ItemModelGenerators;
 import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.core.Direction;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.util.CommonColors;
 import org.jspecify.annotations.NonNull;
 
 public class FabricDefaultModelProvider extends FabricModelProvider {
@@ -49,7 +49,7 @@ public class FabricDefaultModelProvider extends FabricModelProvider {
 		itemModelGenerator.generateItemWithTintedOverlay(
 				ModItems.FLORISTS_SHEARS_ITEM.get(),
 				"_handle",
-				new Dye(DyeColor.RED.getTextureDiffuseColor()));
+				new Dye(CommonColors.TEXTURE_TINT_COLORS.red()));
 	}
 
 	@Override

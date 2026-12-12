@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 import co.secretonline.tinyflowers.data.TinyFlowerHolder;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import org.jetbrains.annotations.Nullable;
@@ -15,7 +16,6 @@ import co.secretonline.tinyflowers.item.component.TinyFlowerComponent;
 import co.secretonline.tinyflowers.data.TinyFlowerData;
 import co.secretonline.tinyflowers.data.Survivable;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentGetter;
 import net.minecraft.core.component.DataComponentMap.Builder;
@@ -119,8 +119,8 @@ public class TinyGardenBlockEntity extends BlockEntity implements Survivable, Ti
 	}
 
 	@Override
-	public @NonNull CompoundTag getUpdateTag(HolderLookup.@NonNull Provider registryLookup) {
-		return saveWithoutMetadata(registryLookup);
+	public @NonNull CompoundTag getUpdateTag(HolderGetter.@NonNull Provider registries) {
+		return saveWithoutMetadata(registries);
 	}
 
 	@Override
