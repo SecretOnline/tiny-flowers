@@ -1,8 +1,7 @@
 * text eol=lf
-*.bat text eol=crlf
+*.bat -text
 *.patch text eol=lf
 *.java text eol=lf
-*.gradle text eol=crlf
 *.png binary
 *.gif binary
 *.exe binary
