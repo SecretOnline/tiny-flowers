@@ -5,7 +5,7 @@ import net.minecraft.resources.Identifier;
 
 import java.util.function.Supplier;
 
-public class FabricRegistryHelper implements RegistryHelper {
+public class FabricClientRegistryHelper implements ClientRegistryHelper {
 	@Override
 	public <T, U extends T> DeferredRegistryObject<U> register(Registry<T> objRegistry, Identifier id, Supplier<U> objSupplier) {
 		return new FabricDeferredRegistryObject<>(Registry.register(objRegistry, id, objSupplier.get()));

@@ -17,7 +17,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SegmentableBlock;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
@@ -155,9 +155,10 @@ public class SegmentedMixinHelper {
 	 * mods much easier) we have to do these things ourselves rather than relying on the game to do them.
 	 */
 	public static void doPlacementEffects(Player player, BlockState blockState, BlockPos blockPos, Level level, InteractionHand hand) {
-		SoundType soundType = blockState.getSoundType();
-		level.playSound(player, blockPos, soundType.getPlaceSound(), SoundSource.BLOCKS,
-			(soundType.getVolume() + 1.0F) / 2.0F, soundType.getPitch() * 0.8F);
+		BlockSoundSet sounds = blockState.getSounds(level);
+		sounds.placeSound().ifPresent(sound ->
+			level.playSound(player, blockPos, sound, SoundSource.BLOCKS,
+				(sounds.volume() + 1.0F) / 2.0F, sounds.pitch() * 0.8F));
 
 		level.gameEvent(GameEvent.BLOCK_PLACE, blockPos, GameEvent.Context.of(player, blockState));
 

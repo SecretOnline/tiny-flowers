@@ -18,17 +18,17 @@ public class NeoForgeTinyFlowersDataGenerator {
 
 	@SubscribeEvent
 	public static void gatherData(GatherDataEvent.Client event) {
-		event.createProvider(NeoForgeBlockTagProvider::new);
-		event.createProvider(NeoForgeItemTagProvider::new);
-		event.createProvider(NeoForgeDefaultModelProvider::new);
+		event.addProvider(NeoForgeBlockTagProvider::new);
+		event.addProvider(NeoForgeItemTagProvider::new);
+		event.addProvider(NeoForgeDefaultModelProvider::new);
 
 		List<FlowerProvider> mods = List.of(
 			new VanillaFlowerProvider(),
 			new TinyFlowersFlowerProvider());
 		for (FlowerProvider mod : mods) {
-			event.createProvider((output, registryLookup) -> new NeoForgeModFlowerDataProvider(mod, output, registryLookup));
-			event.createProvider((output, registryLookup) -> new NeoForgeModFlowerResourcesProvider(mod, output, registryLookup));
-			event.createProvider((output) -> new NeoForgeModModelProvider(mod, output));
+			event.addProvider((output, registryLookup) -> new NeoForgeModFlowerDataProvider(mod, output, registryLookup));
+			event.addProvider((output, registryLookup) -> new NeoForgeModFlowerResourcesProvider(mod, output, registryLookup));
+			event.addProvider((output) -> new NeoForgeModModelProvider(mod, output));
 		}
 	}
 

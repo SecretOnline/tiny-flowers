@@ -12,7 +12,7 @@ import net.minecraft.client.data.models.blockstates.MultiPartGenerator;
 import net.minecraft.client.data.models.blockstates.MultiVariantGenerator;
 import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
-import net.minecraft.world.item.DyeColor;
+import net.minecraft.util.CommonColors;
 import org.jspecify.annotations.NonNull;
 
 public class NeoForgeDefaultModelProvider extends ModelProvider {
@@ -54,6 +54,6 @@ public class NeoForgeDefaultModelProvider extends ModelProvider {
 		itemModelGenerator.generateItemWithTintedOverlay(
 			ModItems.FLORISTS_SHEARS_ITEM.get(),
 			"_handle",
-			new Dye(DyeColor.RED.getTextureDiffuseColor()));
+			new Dye(CommonColors.TEXTURE_TINT_COLORS.red()));
 	}
 }

@@ -1,7 +1,6 @@
 package co.secretonline.tinyflowers.platform;
 
 import co.secretonline.tinyflowers.TinyFlowers;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -17,7 +16,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-public class NeoForgeRegistryHelper implements RegistryHelper {
+public class NeoForgeServerRegistryHelper implements ServerRegistryHelper {
 	public static final DeferredRegister<Block> BLOCK = DeferredRegister.create(BuiltInRegistries.BLOCK, TinyFlowers.MOD_ID);
 	public static final DeferredRegister<BlockEntityType<? extends BlockEntity>> BLOCK_ENTITY_TYPE = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, TinyFlowers.MOD_ID);
 	public static final DeferredRegister<Item> ITEM = DeferredRegister.create(BuiltInRegistries.ITEM, TinyFlowers.MOD_ID);

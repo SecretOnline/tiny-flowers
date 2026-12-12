@@ -6,7 +6,7 @@ public class ServerServiceLoader {
 
 	public static final AccessHelper PLATFORM_REGISTRATION = load(AccessHelper.class);
 
-	public static final RegistryHelper REGISTRY = load(RegistryHelper.class);
+	public static final ServerRegistryHelper REGISTRY = load(ServerRegistryHelper.class);
 
 	public static <T> T load(Class<T> clazz) {
 		return ServiceLoader.load(clazz, clazz.getClassLoader())

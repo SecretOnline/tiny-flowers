@@ -20,7 +20,6 @@ public class NeoForgeItemTagProvider extends ItemTagsProvider {
 	protected void addTags(HolderLookup.@NonNull Provider provider) {
 		this.tag(ItemTags.BEE_FOOD).add(ModItems.TINY_FLOWER_KEY);
 
-		this.tag(Tags.Items.FLOWERS).add(ModItems.TINY_FLOWER_KEY);
 		this.tag(Tags.Items.TOOLS_SHEAR).add(ModItems.FLORISTS_SHEARS_KEY);
 	}
 }
