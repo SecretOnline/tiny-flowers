@@ -15,6 +15,6 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: SecretOnline/minecraft-actions/.github/workflows/mod-build.yml@c78f695610a99229621dc7ee46d01ed2bdae4065 # v2.5.1
+    uses: SecretOnline/minecraft-actions/.github/workflows/mod-build.yml@832afafc6d7d6d65a0639c28e9fa43b50b169034 # v2.7.0
     with:
       datagen: true
