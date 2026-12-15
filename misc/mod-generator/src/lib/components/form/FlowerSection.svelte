@@ -77,7 +77,6 @@
   let { flower = $bindable(), onRemove }: Props = $props();
   const uid = $props.id();
 
-  let originalItemTexture = $state<File>();
   let swatches = $state<string[]>([]);
   let isEditorOpen = $state(false);
 
@@ -96,10 +95,10 @@
 
   $effect(() => {
     const signal = getAbortSignal();
-    if (!originalItemTexture) {
+    if (!flower.originalItemTexture) {
       return;
     }
-    const texture = $state.snapshot(originalItemTexture);
+    const texture = $state.snapshot(flower.originalItemTexture);
 
     delay(100, signal).then(
       async () => {
@@ -288,13 +287,13 @@
             bind:files={
               () => {
                 const dt = new DataTransfer();
-                if (originalItemTexture) {
-                  dt.items.add(originalItemTexture);
+                if (flower.originalItemTexture) {
+                  dt.items.add(flower.originalItemTexture);
                 }
                 return dt.files;
               },
               (newFiles) => {
-                originalItemTexture = newFiles?.[0] ?? undefined;
+                flower.originalItemTexture = newFiles?.[0] ?? undefined;
               }
             }
           />
@@ -302,8 +301,8 @@
             class="file-input-facade button"
             for={`original-texture-${uid}`}
           >
-            {#if originalItemTexture?.name}
-              <Image /><span>{originalItemTexture.name}</span>
+            {#if flower.originalItemTexture?.name}
+              <Image /><span>{flower.originalItemTexture.name}</span>
             {:else}
               <ImageUpload /><span>Browse...</span>
             {/if}
@@ -312,7 +311,7 @@
 
         <label class="image-preview-label" for="original-texture-{uid}">
           <ImagePreview
-            file={originalItemTexture}
+            file={flower.originalItemTexture}
             alt={flower.name.find((e) => e.language === "en_us")?.name ??
               flower.id}
           />
@@ -388,7 +387,7 @@
     {#if isEditorOpen}
       <div class="block-group flower-data-texture-editor">
         <IconTextureEditor
-          original={originalItemTexture}
+          original={flower.originalItemTexture}
           bind:value={flower.itemTexture}
           {swatches}
         />
@@ -808,7 +807,7 @@
               {hasCreateTexture}
               blockId={flower.id}
               {swatches}
-              original={originalItemTexture}
+              original={flower.originalItemTexture}
               onRemove={() => removeBlockTexture(i)}
             />
           {/each}
@@ -849,9 +848,9 @@
     {#if flower.isSegmented}
       <span>(Segmented)</span>
     {:else}
-      {#if originalItemTexture}
+      {#if flower.originalItemTexture}
         <ImagePreview
-          file={originalItemTexture}
+          file={flower.originalItemTexture}
           alt={`Original ${flowerName}`}
         />
         <span>→</span>

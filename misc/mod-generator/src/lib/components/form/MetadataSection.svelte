@@ -10,9 +10,10 @@
 
   interface Props {
     metadata: ModMetadata;
+    logo?: File;
   }
 
-  const { metadata = $bindable() }: Props = $props();
+  let { metadata = $bindable(), logo = $bindable() }: Props = $props();
 
   function addAuthor() {
     metadata.authors.push("");
@@ -110,6 +111,7 @@
     </label>
 
     <IconGenerator
+      bind:image={logo}
       onGenerate={(file) => {
         metadata.icon = file;
       }}

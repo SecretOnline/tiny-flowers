@@ -69,11 +69,11 @@
 
   interface Props {
     onGenerate?: (file: File) => void;
+    image?: File;
   }
 
-  let { onGenerate }: Props = $props();
+  let { onGenerate, image = $bindable() }: Props = $props();
 
-  let image = $state<File>();
   let color = $state("#4CAA47DB");
 
   let flower1 = $state<File>();

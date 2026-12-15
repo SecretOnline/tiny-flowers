@@ -64,6 +64,7 @@ export interface CombinedFlowerData {
   suspiciousStewEffects: { id: string; duration: number }[];
   behaviors: unknown[];
   itemTexture: File | undefined;
+  originalItemTexture?: File;
   parentModel: ParentModelType;
   blockTextures: BlockTextureEntry[];
   isExpanded: boolean;

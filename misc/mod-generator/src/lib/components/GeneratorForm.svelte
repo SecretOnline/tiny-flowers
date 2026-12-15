@@ -7,6 +7,8 @@
     convertFormToFiles,
     convertZipToFiles,
   } from "../conversion";
+  import JSZip from "jszip";
+  import { importOtherMod, isTinyFlowersPack } from "../importMod";
   import type { CombinedFlowerData, FormState } from "../types/state";
   import FlowerSection from "./form/FlowerSection.svelte";
   import MetadataSection from "./form/MetadataSection.svelte";
@@ -43,6 +45,8 @@
       },
     ],
   });
+
+  let logo = $state<File>();
 
   function removeFlower(index: number) {
     formState.flowers.splice(index, 1);
@@ -81,9 +85,28 @@
 
     const asZip = new File([file], "input.zip", { type: "application/zip" });
 
+    const zip = await JSZip.loadAsync(asZip);
+    const imported = await importOtherMod(zip);
+
+    if (!isTinyFlowersPack(zip)) {
+      if (imported) {
+        formState = imported.state;
+        logo = imported.logo;
+      }
+      return;
+    }
+
     const files = await convertZipToFiles(asZip);
     const newState = convertFilesToForm(files);
+
+    const knownOriginalIds = new Set(newState.flowers.map((f) => f.originalId));
+    const extraFlowers =
+      imported?.state.flowers.filter((f) => !knownOriginalIds.has(f.originalId)) ??
+      [];
+    newState.flowers.push(...extraFlowers);
+
     formState = newState;
+    logo = extraFlowers.length > 0 ? imported?.logo : undefined;
   }
 
   async function setToExamplePack() {
@@ -160,7 +183,7 @@
       "???"})
   </h2>
 
-  <MetadataSection bind:metadata={formState.metadata} />
+  <MetadataSection bind:metadata={formState.metadata} bind:logo />
 
   <section class="flowers-section">
     <div class="inline-group">
