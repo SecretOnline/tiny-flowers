@@ -8,6 +8,12 @@ export function identifierPathFinal(identifier: string): string {
   return identifier.replace(/^.*[:\/]/, "");
 }
 
+export function pottedParentForPrefix(prefix: string): string {
+  return prefix === "minecraft:block/flowerbed"
+    ? "tiny_flowers:block/garden_potted"
+    : `${prefix}_potted`;
+}
+
 export function blockTexturePathForSlot(blockId: string, slot: string): string {
   const slotSuffix = slot.startsWith("flowerbed")
     ? slot.replace(/^flowerbed/, "")

@@ -3,7 +3,12 @@
   import { getAbortSignal } from "svelte";
   import { extractSwatches } from "../../color";
   import type { CombinedFlowerData, TextureFile } from "../../types/state";
-  import { delay, identifierNamespace, identifierPath } from "../../util";
+  import {
+    delay,
+    identifierNamespace,
+    identifierPath,
+    pottedParentForPrefix,
+  } from "../../util";
   import Add from "../icons/Add.svelte";
   import Brush from "../icons/Brush.svelte";
   import Close from "../icons/Close.svelte";
@@ -662,7 +667,7 @@
                     model3: `${flower.parentModel.prefix}_3`,
                     model4: `${flower.parentModel.prefix}_4`,
                     modelPotted: flower.canBePotted
-                      ? `${flower.parentModel.prefix}_potted`
+                      ? pottedParentForPrefix(flower.parentModel.prefix)
                       : undefined,
                   };
                 } else {
@@ -711,7 +716,7 @@
             This generator will generate 5 block models, with parents of <code
               >{prefix}_1</code
             >, <code>{prefix}_2</code>, <code>{prefix}_3</code>,
-            <code>{prefix}_4</code>, and <code>{prefix}_potted</code>.
+            <code>{prefix}_4</code>, and <code>{pottedParentForPrefix(prefix)}</code>.
           </p>
         {:else}
           <p>

@@ -161,6 +161,84 @@ async function resolveBothKinds(zip: JSZip, tagId: string): Promise<string[]> {
   return [...items, ...blocks];
 }
 
+function collectModelIds(value: unknown, result: string[] = []): string[] {
+  if (typeof value !== "object" || value === null) {
+    return result;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "model" && typeof child === "string") {
+      result.push(child);
+    } else {
+      collectModelIds(child, result);
+    }
+  }
+  return result;
+}
+
+type ModelTexture = string | { sprite?: string };
+
+async function resolveModelStem(
+  zip: JSZip,
+  rawModelId: string,
+): Promise<string | undefined> {
+  const textures: Record<string, ModelTexture> = {};
+  const visited = new Set<string>();
+  let next: string | undefined = rawModelId;
+  while (next) {
+    const modelId: string = next.includes(":") ? next : `minecraft:${next}`;
+    if (visited.has(modelId)) {
+      break;
+    }
+    visited.add(modelId);
+
+    const model: { parent?: string; textures?: Record<string, ModelTexture> } | undefined =
+      await readJson(
+        zip,
+        `assets/${identifierNamespace(modelId)}/models/${identifierPath(modelId)}.json`,
+      );
+    for (const [slot, texture] of Object.entries(model?.textures ?? {})) {
+      textures[slot] ??= texture;
+    }
+    next = model?.parent;
+  }
+
+  const seenSlots = new Set<string>();
+  let slot = "stem";
+  while (!seenSlots.has(slot)) {
+    seenSlots.add(slot);
+    const texture = textures[slot];
+    const value = typeof texture === "string" ? texture : texture?.sprite;
+    if (!value) {
+      return undefined;
+    }
+    if (!value.startsWith("#")) {
+      return value.includes(":") ? value : `minecraft:${value}`;
+    }
+    slot = value.slice(1);
+  }
+  return undefined;
+}
+
+async function findSourceStems(zip: JSZip): Promise<Record<string, string>> {
+  const stems: Record<string, string> = {};
+  for (const name of Object.keys(zip.files)) {
+    const match = name.match(/^assets\/([^/]+)\/blockstates\/(.+)\.json$/);
+    if (!match || EXCLUDED_NAMESPACES.has(match[1])) {
+      continue;
+    }
+
+    const modelIds = new Set(collectModelIds(await readJson(zip, name)));
+    for (const modelId of modelIds) {
+      const stem = await resolveModelStem(zip, modelId);
+      if (stem) {
+        stems[`${match[1]}:${match[2]}`] = stem;
+        break;
+      }
+    }
+  }
+  return stems;
+}
+
 function titleCase(path: string): string {
   return path
     .split(/[_/]/)
@@ -345,6 +423,7 @@ export async function importOtherMod(
         icon: undefined,
       },
       flowers,
+      sourceStems: await findSourceStems(zip),
     },
     logo: await findLogo(zip, info, primaryNamespace),
   };

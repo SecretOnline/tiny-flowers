@@ -20,11 +20,10 @@ import {
   identifierNamespace,
   identifierPath,
   identifierPathFinal,
+  pottedParentForPrefix,
 } from "./util";
 
-function trimFileName(name: string): string {
-  return name.replace(/\.[^\.]+$/, "");
-}
+const FLOWERBED_MODEL_REGEX = /^minecraft:block\/flowerbed_[1-4]$/;
 
 export function convertFormToFiles(state: FormState): AllFiles {
   const cases: ItemsModelDefinitionJson["model"]["cases"] = [];
@@ -139,6 +138,10 @@ export function convertFormToFiles(state: FormState): AllFiles {
       }
     }
 
+    if (flower.isSegmented && textureMap.flowerbed) {
+      textureMap.particle ??= textureMap.flowerbed;
+    }
+
     function blockModelId(index: number | "potted") {
       return `${flowerNamespace}:block/tiny_flowers/${flowerPath}_${index}`;
     }
@@ -176,17 +179,29 @@ export function convertFormToFiles(state: FormState): AllFiles {
 
       return {
         parent: modelString,
-        textures: textureMap,
+        textures: FLOWERBED_MODEL_REGEX.test(modelString)
+          ? withStem(textureMap)
+          : textureMap,
       };
+    }
+    function withStem(textures: Record<string, string>) {
+      const stem = textures.stem ?? state.sourceStems?.[flower.originalId];
+      return stem ? { ...textures, stem } : textures;
     }
     function pottedModelContent(): BlockModelGeneratedJson | undefined {
       let modelString;
+      let isFlowerbed;
       switch (flower.parentModel.type) {
         case "prefix":
-          modelString = `${flower.parentModel.prefix}_potted`;
+          modelString = pottedParentForPrefix(flower.parentModel.prefix);
+          isFlowerbed = flower.parentModel.prefix === "minecraft:block/flowerbed";
           break;
         case "custom":
-          modelString = flower.parentModel.modelPotted;
+          modelString =
+            flower.parentModel.modelPotted === "minecraft:block/flowerbed_potted"
+              ? pottedParentForPrefix("minecraft:block/flowerbed")
+              : flower.parentModel.modelPotted;
+          isFlowerbed = FLOWERBED_MODEL_REGEX.test(flower.parentModel.model1);
           break;
         default:
           throw new Error(
@@ -199,7 +214,14 @@ export function convertFormToFiles(state: FormState): AllFiles {
       return modelString
         ? {
             parent: modelString,
-            textures: textureMap,
+            textures: isFlowerbed
+              ? withStem({
+                  ...textureMap,
+                  ...(textureMap.flowerbed && {
+                    particle: textureMap.particle ?? textureMap.flowerbed,
+                  }),
+                })
+              : textureMap,
           }
         : undefined;
     }
@@ -216,9 +238,7 @@ export function convertFormToFiles(state: FormState): AllFiles {
       value.assets.models.item[flower.id] = {
         parent: "minecraft:item/generated",
         textures: {
-          layer0: `${flowerNamespace}:item/${trimFileName(
-            flower.itemTexture.name,
-          )}`,
+          layer0: `${flowerNamespace}:item/${identifierPathFinal(flower.id)}`,
         },
       };
     }
@@ -303,10 +323,9 @@ export function convertFilesToForm(files: AllFiles): FormState {
       model2.parent.match(new RegExp(`^${model1ParentMatch[1]}_2$`)) &&
       model3.parent.match(new RegExp(`^${model1ParentMatch[1]}_3$`)) &&
       model4.parent.match(new RegExp(`^${model1ParentMatch[1]}_4$`)) &&
-      (modelPotted?.parent.match(
-        new RegExp(`^${model1ParentMatch[1]}_potted$`),
-      ) ??
-        true)
+      (!modelPotted ||
+        modelPotted.parent === pottedParentForPrefix(model1ParentMatch[1]) ||
+        modelPotted.parent === `${model1ParentMatch[1]}_potted`)
     ) {
       parentModel = {
         type: "prefix",
@@ -333,6 +352,14 @@ export function convertFilesToForm(files: AllFiles): FormState {
       }
     }
     for (const [slot, identifier] of Object.entries(model1.textures)) {
+      if (
+        data.is_segmented &&
+        slot === "particle" &&
+        identifier === model1.textures.flowerbed
+      ) {
+        continue;
+      }
+
       const file = files.assets.textures.block[identifier];
       if (!file) {
         setTextureForSlot(slot, { type: "reference", reference: identifier });

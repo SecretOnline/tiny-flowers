@@ -104,6 +104,7 @@
       imported?.state.flowers.filter((f) => !knownOriginalIds.has(f.originalId)) ??
       [];
     newState.flowers.push(...extraFlowers);
+    newState.sourceStems = imported?.state.sourceStems;
 
     formState = newState;
     logo = extraFlowers.length > 0 ? imported?.logo : undefined;

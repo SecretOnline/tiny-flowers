@@ -24,6 +24,8 @@ The versioning scheme is listed in the README.
   - Upload buttons can be dragged/dropped to.
   - The "Tiny Flowers" texture template has been updated to be less noisy.
   - Fixed templated textures not saving correctly.
+  - Fixed uploaded images exporting with the wrong identifier.
+  - Fixed segmented flowers using the flowerbed model having incorrect stem textures and having no potted model.
   - Added larger editor interface for templated textures.
   - Added editor option for flower textures.
     - The editor is still very basic, and likely doesn't play nice on mobile.

@@ -2,6 +2,7 @@ export interface FormState {
   stateVersion: 1;
   metadata: ModMetadata;
   flowers: CombinedFlowerData[];
+  sourceStems?: Record<string, string>;
 }
 
 export interface ModMetadata {
