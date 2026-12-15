@@ -8,12 +8,12 @@
 
   type ColorPositionsMap = Record<
     TextureCreate["template"],
-    Record<`color${1 | 2 | 3 | 4 | 5}`, [number, number][]>
+    [number, number][][]
   >;
 
   const COLOR_POSITIONS: ColorPositionsMap = {
-    tiny_flowers: {
-      color1: [
+    tiny_flowers: [
+      [
         [13, 1],
         [1, 4],
         [10, 6],
@@ -24,7 +24,7 @@
         [4, 13],
         [13, 14],
       ],
-      color2: [
+      [
         [3, 1],
         [5, 1],
         [14, 2],
@@ -45,7 +45,7 @@
         [10, 14],
         [11, 15],
       ],
-      color3: [
+      [
         [4, 0],
         [4, 2],
         [12, 2],
@@ -67,7 +67,7 @@
         [4, 15],
         [12, 15],
       ],
-      color4: [
+      [
         [1, 5],
         [6, 6],
 
@@ -77,7 +77,7 @@
         [4, 14],
         [12, 14],
       ],
-      color5: [
+      [
         [4, 1],
         [13, 2],
         [10, 5],
@@ -86,9 +86,9 @@
         [12, 13],
         [11, 14],
       ],
-    },
-    pink_petals: {
-      color1: [
+    ],
+    pink_petals: [
+      [
         [4, 0],
         [3, 1],
         [5, 1],
@@ -118,7 +118,7 @@
         [5, 14],
         [10, 14],
       ],
-      color2: [
+      [
         [10, 0],
         [11, 0],
         [12, 0],
@@ -159,7 +159,7 @@
         [11, 15],
         [12, 15],
       ],
-      color3: [
+      [
         [10, 1],
         [12, 1],
         [9, 2],
@@ -180,7 +180,7 @@
         [11, 13],
         [12, 14],
       ],
-      color4: [
+      [
         [10, 2],
         [12, 2],
         [10, 4],
@@ -197,12 +197,12 @@
         [12, 13],
         [11, 14],
       ],
-      color5: [
+      [
         [11, 3],
         [6, 6],
         [4, 11],
       ],
-    },
+    ],
   };
 
   interface Props {
@@ -213,22 +213,30 @@
 
   let { template, onGenerate, swatches }: Props = $props();
 
-  let color1 = $state("#E0E0E0");
-  let color2 = $state("#D0D0D0");
-  let color3 = $state("#C6C6C6");
-  let color4 = $state("#A8A8A8");
-  let color5 = $state("#7B7B7B");
+  const LIGHTEST_GREY = 0xe0;
+  const DARKEST_GREY = 0x7b;
+
+  function getDefaultColor(index: number, count: number): string {
+    const t = count > 1 ? index / (count - 1) : 0;
+    const value = Math.round(LIGHTEST_GREY + (DARKEST_GREY - LIGHTEST_GREY) * t);
+    return `#${value.toString(16).padStart(2, "0").repeat(3)}`.toUpperCase();
+  }
+
+  function getColor(index: number): string {
+    return colors[index] ?? getDefaultColor(index, templatePositions.length);
+  }
+
+  let colors: (string | undefined)[] = $state([]);
+
+  let templatePositions = $derived(COLOR_POSITIONS[template] ?? []);
 
   $effect(() => {
     const signal = getAbortSignal();
 
-    const color1Snapshot = $state.snapshot(color1);
-    const color2Snapshot = $state.snapshot(color2);
-    const color3Snapshot = $state.snapshot(color3);
-    const color4Snapshot = $state.snapshot(color4);
-    const color5Snapshot = $state.snapshot(color5);
+    const positionsSnapshot = templatePositions;
+    const colorsSnapshot = positionsSnapshot.map((_, i) => getColor(i));
 
-    if (!COLOR_POSITIONS[template]) {
+    if (positionsSnapshot.length === 0) {
       return;
     }
 
@@ -242,16 +250,8 @@
           throw new Error("Unable to get canvas context");
         }
 
-        const colorPositions = [
-          [color1Snapshot, COLOR_POSITIONS[template].color1],
-          [color2Snapshot, COLOR_POSITIONS[template].color2],
-          [color3Snapshot, COLOR_POSITIONS[template].color3],
-          [color4Snapshot, COLOR_POSITIONS[template].color4],
-          [color5Snapshot, COLOR_POSITIONS[template].color5],
-        ] as const;
-
-        for (const [color, positions] of colorPositions) {
-          ctx.fillStyle = color;
+        for (const [i, positions] of positionsSnapshot.entries()) {
+          ctx.fillStyle = colorsSnapshot[i];
           for (const [x, y] of positions) {
             ctx.fillRect(x, y, 1, 1);
           }
@@ -276,11 +276,12 @@
 
 {#if typeof window.OffscreenCanvas !== "undefined"}
   <div class="inline-group color-picker-list">
-    <StyledColorPicker bind:color={color1} {swatches} />
-    <StyledColorPicker bind:color={color2} {swatches} />
-    <StyledColorPicker bind:color={color3} {swatches} />
-    <StyledColorPicker bind:color={color4} {swatches} />
-    <StyledColorPicker bind:color={color5} {swatches} />
+    {#each templatePositions, i (i)}
+      <StyledColorPicker
+        bind:color={() => getColor(i), (value) => (colors[i] = value)}
+        {swatches}
+      />
+    {/each}
   </div>
 {/if}
 
