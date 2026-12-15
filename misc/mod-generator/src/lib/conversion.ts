@@ -125,7 +125,10 @@ export function convertFormToFiles(state: FormState): AllFiles {
     for (const { slot, texture } of flower.blockTextures) {
       if (texture.type === "reference") {
         textureMap[slot] = texture.reference;
-      } else if (texture.type === "file" || texture.type === "create") {
+      } else if (texture.type === "file" ||
+        texture.type === "create" ||
+        texture.type === "edit"
+      ) {
         if (!texture.file) {
           continue;
         }

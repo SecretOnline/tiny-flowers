@@ -25,6 +25,8 @@ The versioning scheme is listed in the README.
   - The "Tiny Flowers" texture template has been updated to be less noisy.
   - Fixed templated textures not saving correctly.
   - Added larger editor interface for templated textures.
+  - Added editor option for flower textures.
+    - The editor is still very basic, and likely doesn't play nice on mobile.
   - Try find non-Tiny flowers in uploaded mods to pre-populate the form with new flowers.
     - Candidate flowers are anything in the `#small_flowers` item tag, or in the `#bee_food` item tag but not in `#leaves`.
     - This may have false positives, but they can easily be removed during editing.

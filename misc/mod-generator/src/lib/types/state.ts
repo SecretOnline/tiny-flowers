@@ -31,7 +31,16 @@ export interface TextureCreate {
   file: File | undefined;
 }
 
-export type TextureType = TextureReference | TextureFile | TextureCreate;
+export interface TextureEdit {
+  type: "edit";
+  file: File | undefined;
+}
+
+export type TextureType =
+  | TextureReference
+  | TextureFile
+  | TextureCreate
+  | TextureEdit;
 
 export interface BlockTextureEntry {
   slot: string;

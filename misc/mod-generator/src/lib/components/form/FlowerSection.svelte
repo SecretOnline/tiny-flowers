@@ -165,7 +165,9 @@
   );
 
   let hasFileTexture = $derived(
-    flower.blockTextures.some((entry) => entry.texture.type === "file"),
+    flower.blockTextures.some(
+      (entry) => entry.texture.type === "file" || entry.texture.type === "edit",
+    ),
   );
   let hasCreateTexture = $derived(
     flower.blockTextures.some((entry) => entry.texture.type === "create"),
@@ -828,7 +830,9 @@
     flower.itemTexture ??
     (
       flower.blockTextures.find(
-        (t) => t.slot === "particle" && t.texture.type === "file",
+        (t) =>
+          t.slot === "particle" &&
+          (t.texture.type === "file" || t.texture.type === "edit"),
       )?.texture as TextureFile
     )?.file ??
     undefined}

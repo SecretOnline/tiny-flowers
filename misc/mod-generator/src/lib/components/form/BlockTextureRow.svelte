@@ -8,6 +8,8 @@
   import ImagePreview from "../ImagePreview.svelte";
   import FlowerbedTextureEditor from "./FlowerbedTextureEditor.svelte";
   import FlowerbedTextureGenerator from "./FlowerbedTextureGenerator.svelte";
+  import IconTextureEditor from "./IconTextureEditor.svelte";
+  import Edit from "../icons/Edit.svelte";
 
   interface Props {
     entry: BlockTextureEntry;
@@ -71,6 +73,15 @@
                 type: newType,
                 file: undefined,
               };
+            } else if (newType === "edit") {
+              entry.texture = {
+                type: newType,
+                file:
+                  entry.texture.type === "reference"
+                    ? undefined
+                    : entry.texture.file,
+              };
+              isEditorOpen = true;
             } else if (newType === "create") {
               entry.texture = {
                 type: newType,
@@ -85,6 +96,7 @@
         <option value="reference">Existing identifier</option>
         <option value="file">Upload image</option>
         <option value="create">Create from template</option>
+        <option value="edit">Edit current image</option>
       </select>
     </div>
   </td>
@@ -144,6 +156,16 @@
             {/if}
           </label>
         </div>
+      {:else if entry.texture.type === "edit"}
+        <div class="inline-group">
+          <button
+            class="button"
+            type="button"
+            onclick={() => (isEditorOpen = !isEditorOpen)}
+          >
+            <Edit /><span>{isEditorOpen ? "Close editor" : "Edit"}</span>
+          </button>
+        </div>
       {:else if entry.texture.type === "create"}
         <FlowerbedTextureGenerator
           template={entry.texture.template}
@@ -163,7 +185,7 @@
       >Identifier</label
     >
     <div class="inline-group">
-      {#if entry.texture.type === "file" || entry.texture.type === "create"}
+      {#if entry.texture.type !== "reference"}
         <input
           type="text"
           class="text-input"
@@ -192,7 +214,7 @@
   </td>
   {#if hasFileTexture || hasCreateTexture}
     <td>
-      {#if entry.texture.type === "file" || entry.texture.type === "create"}
+      {#if entry.texture.type !== "reference"}
         <label class="image-preview-label" for="block_texture_{uid}_file">
           <ImagePreview file={entry.texture.file} alt={entry.slot} />
         </label>
@@ -209,6 +231,12 @@
         {original}
         {swatches}
       />
+    </td>
+  </tr>
+{:else if isEditorOpen && entry.texture.type === "edit"}
+  <tr class="texture-editor-item">
+    <td colspan={columnCount}>
+      <IconTextureEditor bind:value={entry.texture.file} {original} {swatches} />
     </td>
   </tr>
 {/if}
