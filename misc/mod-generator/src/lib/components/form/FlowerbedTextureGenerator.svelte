@@ -208,11 +208,12 @@
 
   interface Props {
     template: TextureCreate["template"];
+    colors: TextureCreate["colors"];
     swatches?: string[];
     onGenerate?: (file: File) => void;
   }
 
-  let { template, onGenerate, swatches }: Props = $props();
+  let { template, colors = $bindable([]), onGenerate, swatches }: Props = $props();
 
   const LIGHTEST_GREY = 0xe0;
   const DARKEST_GREY = 0x7b;
@@ -226,8 +227,6 @@
   function getColor(index: number): string {
     return colors[index] ?? getDefaultColor(index, templatePositions.length);
   }
-
-  let colors: (string | undefined)[] = $state([]);
 
   let templatePositions = $derived(COLOR_POSITIONS[template] ?? []);
 

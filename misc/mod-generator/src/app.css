@@ -126,6 +126,10 @@ input:is(:hover, :active, :focus-within) + .file-input-facade.button,
 .button:is(:hover, :active, :focus-within) {
   background-color: var(--control-background-color-hover);
 }
+.button.drag-over {
+  background-color: var(--control-background-color-hover);
+  outline: 2px dashed #0060df;
+}
 input:focus-visible + label.button:is(.file-input-facade, .icon-button),
 .button:focus-visible {
   outline: 2px solid #0060df;

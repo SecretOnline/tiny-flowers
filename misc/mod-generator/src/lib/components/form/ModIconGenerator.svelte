@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dropzone } from "../../dropzone";
   import { getAbortSignal } from "svelte";
   import bg from "../../../assets/generator/bg.png";
   import defaultFlowers from "../../../assets/generator/default-flowers.png";
@@ -307,7 +308,7 @@
           }
         }
       />
-      <label class="file-input-facade button" for="generator-icon">
+      <label use:dropzone class="file-input-facade button" for="generator-icon">
         {#if image}
           {#if isLoading}
             <Progress class="spin" />
@@ -341,7 +342,7 @@
           }
         }
       />
-      <label class="button icon-button" for="generator-flower-1">
+      <label use:dropzone class="button icon-button" for="generator-flower-1">
         {#if flower1}
           <Image />
         {:else}
@@ -366,7 +367,7 @@
           }
         }
       />
-      <label class="button icon-button" for="generator-flower-2">
+      <label use:dropzone class="button icon-button" for="generator-flower-2">
         {#if flower2}
           <Image />
         {:else}
@@ -391,7 +392,7 @@
           }
         }
       />
-      <label class="button icon-button" for="generator-flower-3">
+      <label use:dropzone class="button icon-button" for="generator-flower-3">
         {#if flower3}
           <Image />
         {:else}
@@ -416,7 +417,7 @@
           }
         }
       />
-      <label class="button icon-button" for="generator-flower-4">
+      <label use:dropzone class="button icon-button" for="generator-flower-4">
         {#if flower4}
           <Image />
         {:else}

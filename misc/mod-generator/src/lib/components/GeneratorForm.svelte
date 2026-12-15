@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dropzone } from "../dropzone";
   import examplePackUrl from "../../assets/example_1.0.0.jar?url";
   import {
     convertFilesToForm,
@@ -132,7 +133,7 @@
           }
         }}
       />
-      <label
+      <label use:dropzone
         class="file-input-facade button color-add upload-button"
         for="upload"
       >

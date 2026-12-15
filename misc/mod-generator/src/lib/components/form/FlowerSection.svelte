@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dropzone } from "../../dropzone";
   import { getAbortSignal } from "svelte";
   import { extractSwatches } from "../../color";
   import type { CombinedFlowerData, TextureFile } from "../../types/state";
@@ -297,7 +298,7 @@
               }
             }
           />
-          <label
+          <label use:dropzone
             class="file-input-facade button"
             for={`original-texture-${uid}`}
           >
@@ -347,7 +348,7 @@
               }
             }
           />
-          <label class="file-input-facade button" for={`item-texture-${uid}`}>
+          <label use:dropzone class="file-input-facade button" for={`item-texture-${uid}`}>
             {#if flower.itemTexture?.name}
               <Image /><span>{flower.itemTexture.name}</span>
             {:else}

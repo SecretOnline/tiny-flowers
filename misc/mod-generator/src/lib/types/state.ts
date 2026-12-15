@@ -27,6 +27,7 @@ export interface TextureFile {
 export interface TextureCreate {
   type: "create";
   template: "tiny_flowers" | "pink_petals";
+  colors: (string | undefined)[];
   file: File | undefined;
 }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dropzone } from "../../dropzone";
   import type { ModMetadata } from "../../types/state";
   import IconGenerator from "./ModIconGenerator.svelte";
   import Add from "../icons/Add.svelte";
@@ -95,7 +96,7 @@
           }
         }
       />
-      <label class="file-input-facade button" for="mod-icon">
+      <label use:dropzone class="file-input-facade button" for="mod-icon">
         {#if metadata.icon?.name}
           <Image /><span>{metadata.icon.name}</span>
         {:else}

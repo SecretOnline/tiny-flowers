@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { dropzone } from "../../dropzone";
   import type { BlockTextureEntry } from "../../types/state";
   import { blockTexturePathForSlot } from "../../util";
   import Delete from "../icons/Delete.svelte";
@@ -66,6 +67,7 @@
               entry.texture = {
                 type: newType,
                 template: "tiny_flowers",
+                colors: [],
                 file: undefined,
               };
             }
@@ -123,7 +125,7 @@
               }
             }
           />
-          <label
+          <label use:dropzone
             class="file-input-facade button"
             for="block_texture_{uid}_file"
           >
@@ -137,6 +139,7 @@
       {:else if entry.texture.type === "create"}
         <FlowerbedTextureGenerator
           template={entry.texture.template}
+          bind:colors={entry.texture.colors}
           onGenerate={(file) => {
             if (entry.texture.type === "create") {
               entry.texture.file = file;
