@@ -16,6 +16,14 @@ The versioning scheme is listed in the README.
 
 ## Unreleased - DATE
 
+### Changed
+
+- [Mod generator](https://tiny-flowers-generator.secretonline.co/)
+  - Upload buttons can be dragged/dropped to.
+  - The "Tiny Flowers" texture template has been updated to be less noisy.
+  - Fixed templated textures not saving correctly.
+  - Added larger editor interface for templated textures.
+
 ## v2.1.1 - 2026-11-28
 
 ### Fixed

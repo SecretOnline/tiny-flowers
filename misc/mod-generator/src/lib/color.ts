@@ -165,11 +165,12 @@ export async function extractSwatches(
     itemTextureBitmap.height,
     { colorSpace: "srgb" },
   );
+  itemTextureBitmap.close();
 
   const colorSet = new Set<number>();
-  for (let row = 0; row < itemTextureBitmap.height; row++) {
-    for (let column = 0; column < itemTextureBitmap.width; column++) {
-      const startIndex = (row * itemTextureBitmap.width + column) * 4;
+  for (let row = 0; row < imageData.height; row++) {
+    for (let column = 0; column < imageData.width; column++) {
+      const startIndex = (row * imageData.width + column) * 4;
       const r = imageData.data[startIndex];
       const g = imageData.data[startIndex + 1];
       const b = imageData.data[startIndex + 2];

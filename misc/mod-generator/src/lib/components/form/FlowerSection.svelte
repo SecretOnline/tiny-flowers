@@ -808,6 +808,7 @@
               {hasCreateTexture}
               blockId={flower.id}
               {swatches}
+              original={originalItemTexture}
               onRemove={() => removeBlockTexture(i)}
             />
           {/each}

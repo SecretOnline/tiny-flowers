@@ -6,6 +6,7 @@
   import Image from "../icons/Image.svelte";
   import ImageUpload from "../icons/ImageUpload.svelte";
   import ImagePreview from "../ImagePreview.svelte";
+  import FlowerbedTextureEditor from "./FlowerbedTextureEditor.svelte";
   import FlowerbedTextureGenerator from "./FlowerbedTextureGenerator.svelte";
 
   interface Props {
@@ -14,6 +15,7 @@
     hasFileTexture: boolean;
     hasCreateTexture: boolean;
     swatches?: string[];
+    original?: File;
     onRemove?: () => void;
   }
 
@@ -23,9 +25,15 @@
     hasFileTexture,
     hasCreateTexture,
     swatches,
+    original,
     onRemove,
   }: Props = $props();
   const uid = $props.id();
+
+  let isEditorOpen = $state(false);
+  let columnCount = $derived(
+    4 + (hasCreateTexture ? 1 : 0) + (hasFileTexture || hasCreateTexture ? 2 : 0),
+  );
 </script>
 
 <tr class="texture-item">
@@ -140,12 +148,12 @@
         <FlowerbedTextureGenerator
           template={entry.texture.template}
           bind:colors={entry.texture.colors}
+          bind:isEditorOpen
           onGenerate={(file) => {
             if (entry.texture.type === "create") {
               entry.texture.file = file;
             }
           }}
-          {swatches}
         />
       {/if}
     </td>
@@ -192,6 +200,18 @@
     </td>
   {/if}
 </tr>
+{#if isEditorOpen && entry.texture.type === "create"}
+  <tr class="texture-editor-item">
+    <td colspan={columnCount}>
+      <FlowerbedTextureEditor
+        template={entry.texture.template}
+        bind:colors={entry.texture.colors}
+        {original}
+        {swatches}
+      />
+    </td>
+  </tr>
+{/if}
 
 <style>
 </style>

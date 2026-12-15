@@ -1,8 +1,10 @@
 <script lang="ts">
   import ColorPicker from "svelte-awesome-color-picker";
+  import Colorize from "../icons/Colorize.svelte";
   import Edit from "../icons/Edit.svelte";
   import InkEraser from "../icons/InkEraser.svelte";
-  import ImagePreview from "../ImagePreview.svelte";
+  import OriginalPicker from "./OriginalPicker.svelte";
+  import { pixelToPick, type PickedPixel } from "../../pixelPick";
   import { getAbortSignal } from "svelte";
 
   interface Props {
@@ -13,7 +15,7 @@
 
   const CANVAS_RESOLUTION = 16;
 
-  type Tool = "pencil" | "eraser";
+  type Tool = "pencil" | "eraser" | "eyedropper";
 
   let { swatches, value = $bindable(), original }: Props = $props();
 
@@ -22,9 +24,14 @@
   let color = $state(swatches?.[0] ?? "#4CAA47");
   let tool = $state<Tool>("pencil");
 
-  // Reset the tool to pencil when changing the colour
+  // Reset the tool to pencil when changing the colour, except via the eyedropper
+  let skipToolReset = false;
   $effect(() => {
     color;
+    if (skipToolReset) {
+      skipToolReset = false;
+      return;
+    }
     tool = "pencil";
   });
 
@@ -66,11 +73,11 @@
     window
       .createImageBitmap(fileToLoad)
       .then((bitmap) => {
-        if (!ctx || value !== fileToLoad || signal.aborted) {
-          return;
+        if (ctx && value === fileToLoad && !signal.aborted) {
+          ctx.clearRect(0, 0, 16, 16);
+          ctx.drawImage(bitmap, 0, 0, 16, 16);
         }
-        ctx.clearRect(0, 0, 16, 16);
-        ctx.drawImage(bitmap, 0, 0, 16, 16);
+        bitmap.close();
       })
       .catch(() => {});
 
@@ -91,6 +98,15 @@
       x: Math.min(CANVAS_RESOLUTION - 1, Math.max(0, x)),
       y: Math.min(CANVAS_RESOLUTION - 1, Math.max(0, y)),
     };
+  }
+
+  function applyPick(pixel: PickedPixel) {
+    if (pixel.transparent) {
+      tool = "eraser";
+      return;
+    }
+    skipToolReset = pixel.hex !== color;
+    color = pixel.hex;
   }
 
   function paintPixel(x: number, y: number) {
@@ -139,9 +155,16 @@
       return;
     }
     event.preventDefault();
+    const p = pixelFromEvent(event);
+    if (tool === "eyedropper") {
+      const pixel = pixelToPick(canvasEl!, p.x, p.y);
+      if (pixel) {
+        applyPick(pixel);
+      }
+      return;
+    }
     canvasEl!.setPointerCapture(event.pointerId);
     isDrawing = true;
-    const p = pixelFromEvent(event);
     lastPixel = p;
     paintPixel(p.x, p.y);
     commit();
@@ -186,7 +209,11 @@
         onpointercancel={handlePointerUp}
       ></canvas>
       {#if original}
-        <ImagePreview file={original} alt="Original" --preview-size="128px" />
+        <OriginalPicker
+          file={original}
+          active={tool === "eyedropper"}
+          onPick={applyPick}
+        />
       {/if}
     </div>
     <div class="editor-tools">
@@ -207,6 +234,14 @@
         onclick={() => (tool = "eraser")}
       >
         <InkEraser />
+      </button>
+      <button
+        class={["button icon-button", tool !== "eyedropper" && "color-disabled"]}
+        type="button"
+        aria-label="Pick colour"
+        onclick={() => (tool = "eyedropper")}
+      >
+        <Colorize />
       </button>
     </div>
     <div class="editor-color">
