@@ -32,9 +32,6 @@ The versioning scheme is listed in the README.
 - [Mod generator](https://tiny-flowers-generator.secretonline.co/)
   - Upload buttons can be dragged/dropped to.
   - The "Tiny Flowers" texture template has been updated to be less noisy.
-  - Fixed templated textures not saving correctly.
-  - Fixed uploaded images exporting with the wrong identifier.
-  - Fixed segmented flowers using the flowerbed model having incorrect stem textures and having no potted model.
   - Added larger editor interface for templated textures.
   - Added editor option for flower textures.
     - The editor is still very basic, and likely doesn't play nice on mobile.
@@ -43,9 +40,18 @@ The versioning scheme is listed in the README.
     - This may have false positives, but they can easily be removed during editing.
   - The minimum required version of Tiny Flowers is now set based on features used within the mod.
 
+### Deprecated
+
+- For mod developers
+  - The `transform_weather` and `transform_day_night` behaviors will be removed in the future. Use the generic `transform` behaviour instead.
+
 ### Fixed
 
 - Fixed flowers not transforming in dimensions in which Eyeblossoms to not transform.
+- [Mod generator](https://tiny-flowers-generator.secretonline.co/)
+  - Fixed templated textures not saving correctly.
+  - Fixed uploaded images exporting with the wrong identifier.
+  - Fixed segmented flowers using the flowerbed model having incorrect stem textures and having no potted model.
 
 ## v2.1.1 - 2026-11-28
 

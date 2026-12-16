@@ -37,6 +37,7 @@ import java.util.Optional;
  *                        Minecraft.
  * @deprecated Use {@link TransformBehavior} for a more general and flexible transformation.
  */
+@Deprecated
 public record TransformDayNightBehavior(When when, Identifier turnsInto, Integer particleColor,
 																				Optional<Identifier> soundEventLong,
 																				Optional<Identifier> soundEventShort) implements Behavior {
