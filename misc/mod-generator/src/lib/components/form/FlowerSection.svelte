@@ -18,6 +18,7 @@
   import Image from "../icons/Image.svelte";
   import ImageUpload from "../icons/ImageUpload.svelte";
   import ImagePreview from "../ImagePreview.svelte";
+  import BehaviorsEditor from "./BehaviorsEditor.svelte";
   import BlockTextureRow from "./BlockTextureRow.svelte";
   import IconTextureEditor from "./IconTextureEditor.svelte";
   import Check from "../icons/Check.svelte";
@@ -580,6 +581,11 @@
       </button>
     </div>
 
+    <div class="block-group flower-data-behaviors input-group">
+      <h4 class="input-group-heading">Behaviors</h4>
+      <BehaviorsEditor bind:behaviors={flower.behaviors} {swatches} />
+    </div>
+
     <div class="block-group flower-data-parent-preset">
       <label for="model-parent-preset-{uid}">Model Parent Preset</label>
       <p>
@@ -893,7 +899,7 @@
   .flower-data-section {
     grid-template-areas:
       "expand" "id" "original" "potted" "segmented" "original-texture" "item" "texture-editor" "translations"
-      "survive" "effects" "parent-preset" "parent" "tint" "block";
+      "survive" "effects" "behaviors" "parent-preset" "parent" "tint" "block";
   }
 
   .flower-data-expand {
@@ -926,6 +932,9 @@
   .flower-data-effects {
     grid-area: effects;
   }
+  .flower-data-behaviors {
+    grid-area: behaviors;
+  }
   .flower-data-parent {
     grid-area: parent;
   }
@@ -949,6 +958,7 @@
         "translations translations"
         "survive survive"
         "effects effects"
+        "behaviors behaviors"
         "parent-preset parent-preset"
         "parent tint"
         "block block";
@@ -965,6 +975,7 @@
         "texture-editor texture-editor texture-editor texture-editor"
         "translations translations translations translations"
         "survive survive effects effects"
+        "behaviors behaviors behaviors behaviors"
         "parent-preset parent-preset parent parent"
         "block block block block";
     }
