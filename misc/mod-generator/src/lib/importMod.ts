@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { addMissingFlowerbedStems, FLOWERBED_PREFIX } from "./flowers";
 import type { CombinedFlowerData, FormState } from "./types/state";
 import { identifierNamespace, identifierPath } from "./util";
 
@@ -177,19 +178,28 @@ function collectModelIds(value: unknown, result: string[] = []): string[] {
 
 type ModelTexture = string | { sprite?: string };
 
-async function resolveModelStem(
+interface ResolvedModel {
+  chain: string[];
+  textures: Record<string, ModelTexture>;
+}
+
+function withDefaultNamespace(id: string): string {
+  return id.includes(":") ? id : `minecraft:${id}`;
+}
+
+async function resolveModel(
   zip: JSZip,
   rawModelId: string,
-): Promise<string | undefined> {
+): Promise<ResolvedModel> {
   const textures: Record<string, ModelTexture> = {};
-  const visited = new Set<string>();
+  const chain: string[] = [];
   let next: string | undefined = rawModelId;
   while (next) {
-    const modelId: string = next.includes(":") ? next : `minecraft:${next}`;
-    if (visited.has(modelId)) {
+    const modelId = withDefaultNamespace(next);
+    if (chain.includes(modelId)) {
       break;
     }
-    visited.add(modelId);
+    chain.push(modelId);
 
     const model: { parent?: string; textures?: Record<string, ModelTexture> } | undefined =
       await readJson(
@@ -202,8 +212,22 @@ async function resolveModelStem(
     next = model?.parent;
   }
 
+  return { chain, textures };
+}
+
+async function resolveModelStem(
+  zip: JSZip,
+  rawModelId: string,
+): Promise<string | undefined> {
+  return resolveTextureSlot((await resolveModel(zip, rawModelId)).textures, "stem");
+}
+
+function resolveTextureSlot(
+  textures: Record<string, ModelTexture>,
+  startSlot: string,
+): string | undefined {
   const seenSlots = new Set<string>();
-  let slot = "stem";
+  let slot = startSlot;
   while (!seenSlots.has(slot)) {
     seenSlots.add(slot);
     const texture = textures[slot];
@@ -237,6 +261,125 @@ async function findSourceStems(zip: JSZip): Promise<Record<string, string>> {
     }
   }
   return stems;
+}
+
+interface SegmentedFlower {
+  id: string;
+  parentModel: CombinedFlowerData["parentModel"];
+  blockTextures: CombinedFlowerData["blockTextures"];
+  canBePotted: boolean;
+}
+
+interface MultipartPart {
+  apply?: { model?: string } | { model?: string }[];
+  when?: unknown;
+}
+
+function collectAmounts(value: unknown, result: number[] = []): number[] {
+  if (typeof value !== "object" || value === null) {
+    return result;
+  }
+  for (const [key, child] of Object.entries(value)) {
+    if (key === "flower_amount" || key === "segment_amount") {
+      result.push(
+        ...String(child)
+          .split("|")
+          .map(Number)
+          .filter((n) => Number.isInteger(n)),
+      );
+    } else {
+      collectAmounts(child, result);
+    }
+  }
+  return result;
+}
+
+async function readSegmentModels(
+  zip: JSZip,
+  blockstatePath: string,
+): Promise<string[] | undefined> {
+  const blockstate = await readJson<{ multipart?: MultipartPart[] }>(
+    zip,
+    blockstatePath,
+  );
+  if (!Array.isArray(blockstate?.multipart)) {
+    return undefined;
+  }
+
+  const models = new Map<number, string>();
+  for (const part of blockstate.multipart) {
+    const apply = Array.isArray(part.apply) ? part.apply[0] : part.apply;
+    if (!apply?.model) {
+      continue;
+    }
+    const amounts = collectAmounts(part.when);
+    const index = amounts.length > 0 ? Math.min(...amounts) : 1;
+    if (!models.has(index)) {
+      models.set(index, withDefaultNamespace(apply.model));
+    }
+  }
+
+  const ordered = [1, 2, 3, 4].map((index) => models.get(index));
+  return ordered.every((model) => model !== undefined) ? ordered : undefined;
+}
+
+async function findSegmentedFlowers(zip: JSZip): Promise<SegmentedFlower[]> {
+  const flowers: SegmentedFlower[] = [];
+  for (const name of Object.keys(zip.files)) {
+    const match = name.match(/^assets\/([^/]+)\/blockstates\/(.+)\.json$/);
+    if (!match || EXCLUDED_NAMESPACES.has(match[1])) {
+      continue;
+    }
+
+    const text = await readText(zip, name);
+    if (!text || !SEGMENTED_BLOCKSTATE_REGEX.test(text)) {
+      continue;
+    }
+
+    const models = await readSegmentModels(zip, name);
+    if (!models) {
+      continue;
+    }
+
+    const id = `${match[1]}:${match[2]}`;
+    const resolved = await Promise.all(
+      models.map((model) => resolveModel(zip, model)),
+    );
+    const isFlowerbed = resolved.every(({ chain }, i) =>
+      chain.includes(`minecraft:block/flowerbed_${i + 1}`),
+    );
+    const flowerbed = resolveTextureSlot(resolved[0].textures, "flowerbed");
+
+    if (isFlowerbed && flowerbed) {
+      flowers.push({
+        id,
+        parentModel: { type: "prefix", prefix: FLOWERBED_PREFIX },
+        blockTextures: [
+          { slot: "flowerbed", texture: { type: "reference", reference: flowerbed } },
+        ],
+        canBePotted: true,
+      });
+      continue;
+    }
+
+    const prefix = models[0].match(/^(.*)_1$/)?.[1];
+    flowers.push({
+      id,
+      parentModel:
+        prefix && models.every((model, i) => model === `${prefix}_${i + 1}`)
+          ? { type: "prefix", prefix }
+          : {
+              type: "custom",
+              model1: models[0],
+              model2: models[1],
+              model3: models[2],
+              model4: models[3],
+            },
+      blockTextures: [],
+      canBePotted: false,
+    });
+  }
+  return flowers;
 }
 
 function titleCase(path: string): string {
@@ -352,6 +495,12 @@ export async function importOtherMod(
     });
   }
 
+  const segmented = await findSegmentedFlowers(zip);
+  for (const { id } of segmented) {
+    const namespace = identifierNamespace(id);
+    namespaceCounts.set(namespace, (namespaceCounts.get(namespace) ?? 0) + 1);
+  }
+
   const primaryNamespace =
     info.id ??
     [...namespaceCounts.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ??
@@ -408,10 +557,28 @@ export async function importOtherMod(
     });
   }
 
+  for (const { id, parentModel, blockTextures, canBePotted } of segmented) {
+    flowers.push({
+      key: crypto.randomUUID(),
+      id,
+      name: [],
+      originalId: id,
+      isSegmented: true,
+      canBePotted,
+      canSurviveOn: ["#tiny_flowers:supports_vegetation"],
+      suspiciousStewEffects: [],
+      itemTexture: undefined,
+      originalItemTexture: await findOriginalItemTexture(zip, id),
+      parentModel,
+      blockTextures,
+      behaviors: [],
+    });
+  }
+
   const displayName = info.name ?? titleCase(primaryNamespace);
 
   return {
-    state: {
+    state: addMissingFlowerbedStems({
       stateVersion: 1,
       metadata: {
         id: primaryNamespace ? `tiny_${primaryNamespace}` : "",
@@ -424,7 +591,7 @@ export async function importOtherMod(
       },
       flowers,
       sourceStems: await findSourceStems(zip),
-    },
+    }),
     logo: await findLogo(zip, info, primaryNamespace),
   };
 }

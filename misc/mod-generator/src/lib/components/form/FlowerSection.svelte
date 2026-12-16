@@ -22,6 +22,7 @@
     flower: CombinedFlowerData;
     tab: FlowerTab;
     issues: Issue[];
+    sourceStem: string | undefined;
     onRemove: () => void;
   }
 
@@ -29,6 +30,7 @@
     flower = $bindable(),
     tab = $bindable(),
     issues,
+    sourceStem,
     onRemove,
   }: Props = $props();
   const uid = $props.id();
@@ -134,7 +136,12 @@
             {didEditParentModelPrefix}
           />
         {:else if id === "appearance"}
-          <AppearanceTab bind:flower bind:didEditParentModelPrefix {swatches} />
+          <AppearanceTab
+            bind:flower
+            bind:didEditParentModelPrefix
+            {swatches}
+            {sourceStem}
+          />
         {:else if id === "gameplay"}
           <GameplayTab bind:flower />
         {:else}

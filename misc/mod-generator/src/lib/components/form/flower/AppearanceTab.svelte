@@ -31,12 +31,14 @@
     flower: CombinedFlowerData;
     swatches: string[];
     didEditParentModelPrefix: boolean;
+    sourceStem: string | undefined;
   }
 
   let {
     flower = $bindable(),
     swatches,
     didEditParentModelPrefix = $bindable(),
+    sourceStem,
   }: Props = $props();
   const uid = $props.id();
 
@@ -78,7 +80,7 @@
 
   function selectPreset(preset: ModelPreset) {
     showAdvanced = false;
-    applyPreset(flower, preset, stashedTextures);
+    applyPreset(flower, preset, stashedTextures, sourceStem);
   }
 
   function selectLayers(layers: number, newStem: Stem) {

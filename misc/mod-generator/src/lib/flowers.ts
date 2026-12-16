@@ -1,10 +1,18 @@
-import type { BlockTextureEntry, CombinedFlowerData } from "./types/state";
+import type {
+  BlockTextureEntry,
+  CombinedFlowerData,
+  FormState,
+  TextureType,
+} from "./types/state";
+
+export const FLOWERBED_PREFIX = "minecraft:block/flowerbed";
+export const DEFAULT_FLOWERBED_STEM = "minecraft:block/pink_petals_stem";
 
 export const MODEL_PRESETS = [
   {
     name: "Pink Petals",
-    id: "minecraft:block/flowerbed",
-    slots: ["flowerbed"],
+    id: FLOWERBED_PREFIX,
+    slots: ["flowerbed", "stem"],
     layers: 1,
     stem: "single",
     group: "vanilla",
@@ -98,6 +106,7 @@ export function applyPreset(
   flower: CombinedFlowerData,
   preset: ModelPreset,
   stash: Map<string, BlockTextureEntry>,
+  sourceStem: string | undefined,
 ) {
   const slots: readonly string[] = preset.slots;
   for (const entry of flower.blockTextures) {
@@ -111,13 +120,36 @@ export function applyPreset(
     const entry = flower.blockTextures.find((t) => t.slot === slot) ??
       stash.get(slot) ?? {
         slot,
-        texture: flower.isSegmented
-          ? { type: "reference", reference: "" }
-          : { type: "file", file: undefined },
+        texture:
+          slot === "stem" && preset.stem === "single"
+            ? flowerbedStem(sourceStem)
+            : flower.isSegmented
+              ? { type: "reference", reference: "" }
+              : { type: "file", file: undefined },
       };
     stash.delete(slot);
     return entry;
   });
+}
+
+function flowerbedStem(sourceStem: string | undefined): TextureType {
+  return { type: "reference", reference: sourceStem ?? DEFAULT_FLOWERBED_STEM };
+}
+
+export function addMissingFlowerbedStems(state: FormState): FormState {
+  for (const flower of state.flowers) {
+    if (
+      flower.parentModel.type === "prefix" &&
+      flower.parentModel.prefix === FLOWERBED_PREFIX &&
+      !flower.blockTextures.some((entry) => entry.slot === "stem")
+    ) {
+      flower.blockTextures.push({
+        slot: "stem",
+        texture: flowerbedStem(state.sourceStems?.[flower.originalId]),
+      });
+    }
+  }
+  return state;
 }
 
 export function createFlower(isSegmented: boolean): CombinedFlowerData {

@@ -3,7 +3,11 @@
   import { loadAutosave, writeAutosave } from "../autosave";
   import { dropzone } from "../dropzone";
   import { renderTemplateTexture } from "../flowerbedTemplates";
-  import { createFlower, flowerDisplayName } from "../flowers";
+  import {
+    addMissingFlowerbedStems,
+    createFlower,
+    flowerDisplayName,
+  } from "../flowers";
   import {
     allFlowerIssues,
     metadataIssues,
@@ -102,7 +106,7 @@
     loadAutosave()
       .then((saved) => {
         if (saved) {
-          formState = saved;
+          formState = addMissingFlowerbedStems(saved);
         }
       })
       .catch((error) => {
@@ -249,7 +253,7 @@
     newState.flowers.push(...extraFlowers);
     newState.sourceStems = imported?.state.sourceStems;
 
-    formState = newState;
+    formState = addMissingFlowerbedStems(newState);
     selected = "mod";
     showDetail = false;
     logo = extraFlowers.length > 0 ? imported?.logo : undefined;
@@ -455,6 +459,9 @@
             <FlowerSection
               bind:flower={formState.flowers[selectedIndex]}
               bind:tab
+              sourceStem={formState.sourceStems?.[
+                formState.flowers[selectedIndex].originalId
+              ]}
               issues={flowerIssues.get(selected) ?? []}
               onRemove={() => removeFlower(selected)}
             />
