@@ -25,11 +25,6 @@ import net.minecraft.world.level.gameevent.GameEvent;
 public class TransformHelper {
 	public static boolean doTransformTick(BlockState currentState, ServerLevel world, BlockPos pos, RandomSource random,
 																				boolean isRandomTick, boolean shouldNotifyNearby) {
-		TriState openTriState = world.environmentAttributes().getValue(EnvironmentAttributes.EYEBLOSSOM_OPEN, pos);
-		if (openTriState == TriState.DEFAULT) {
-			return false;
-		}
-
 		boolean didChange = false;
 
 		if (!(world.getBlockEntity(pos) instanceof TinyFlowerHolder flowerHolder)) {

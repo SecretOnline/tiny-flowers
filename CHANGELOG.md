@@ -42,6 +42,10 @@ The versioning scheme is listed in the README.
     - Candidate flowers are anything in the `#small_flowers` item tag, or in the `#bee_food` item tag but not in `#leaves`.
     - This may have false positives, but they can easily be removed during editing.
 
+### Fixed
+
+- Fixed flowers not transforming in dimensions in which Eyeblossoms to not transform.
+
 ## v2.1.1 - 2026-11-28
 
 ### Fixed
