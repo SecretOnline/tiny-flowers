@@ -19,7 +19,7 @@ jobs:
   release:
     permissions:
       contents: write
-    uses: SecretOnline/minecraft-actions/.github/workflows/mod-release.yml@c78f695610a99229621dc7ee46d01ed2bdae4065 # v2.5.1
+    uses: SecretOnline/minecraft-actions/.github/workflows/mod-release.yml@832afafc6d7d6d65a0639c28e9fa43b50b169034 # v2.7.0
     with:
       version: ${{ inputs.version }}
       is-release: ${{ inputs.is-release }}
