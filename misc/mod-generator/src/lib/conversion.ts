@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { minimumVersion } from "./requirements";
 import type {
   AllFiles,
   BlockModelGeneratedJson,
@@ -254,6 +255,8 @@ export function convertFormToFiles(state: FormState): AllFiles {
     }
   }
 
+  value.fabricModJson.depends.tiny_flowers = `>=${minimumVersion(value.data)}`;
+
   return value;
 }
 
@@ -431,7 +434,8 @@ function appendFile(zip: JSZip, file: File, fileName = file.name) {
   zip.file(fileName, file);
 }
 
-function buildModsToml(json: FabricModJson): string {
+function buildModsToml(files: AllFiles): string {
+  const json = files.fabricModJson;
   const lines: string[] = [
     'modLoader = "javafml"',
     'loaderVersion = "[4,)"',
@@ -454,7 +458,7 @@ function buildModsToml(json: FabricModJson): string {
     `[[dependencies.${json.id}]]`,
     'modId = "tiny_flowers"',
     'type="required"',
-    'versionRange = "*"',
+    `versionRange = "[${minimumVersion(files.data)},)"`,
   ];
 
   return lines.join("\n");
@@ -466,7 +470,7 @@ export async function convertFilesToZip(files: AllFiles): Promise<File> {
   appendJson(zip, files.fabricModJson, "fabric.mod.json");
   appendFile(
     zip.folder("META-INF")!,
-    new File([buildModsToml(files.fabricModJson)], "neoforge.mods.toml"),
+    new File([buildModsToml(files)], "neoforge.mods.toml"),
   );
 
   const dirCache: Record<

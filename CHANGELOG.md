@@ -41,6 +41,7 @@ The versioning scheme is listed in the README.
   - Try find non-Tiny flowers in uploaded mods to pre-populate the form with new flowers.
     - Candidate flowers are anything in the `#small_flowers` item tag, or in the `#bee_food` item tag but not in `#leaves`.
     - This may have false positives, but they can easily be removed during editing.
+  - The minimum required version of Tiny Flowers is now set based on features used within the mod.
 
 ### Fixed
 
