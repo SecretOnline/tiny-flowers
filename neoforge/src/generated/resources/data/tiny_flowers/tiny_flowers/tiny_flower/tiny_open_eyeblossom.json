@@ -13,7 +13,7 @@
       "turns_into": "tiny_flowers:tiny_closed_eyeblossom",
       "when": {
         "type": "day_night",
-        "time": "night"
+        "time": "day"
       }
     }
   ],
