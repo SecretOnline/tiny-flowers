@@ -35,6 +35,7 @@ import java.util.Optional;
  *                        triggered by a scheduled tick. This is
  *                        referred to as the short switch sound by
  *                        Minecraft.
+ * @deprecated Use {@link TransformBehavior} for a more general and flexible transformation.
  */
 public record TransformDayNightBehavior(When when, Identifier turnsInto, Integer particleColor,
 																				Optional<Identifier> soundEventLong,

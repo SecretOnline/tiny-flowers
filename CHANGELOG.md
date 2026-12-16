@@ -19,6 +19,11 @@ The versioning scheme is listed in the README.
 ### Added
 
 - Tiny Golden Dandelion
+  - Should this have been added when 26.1 released? Yes. Is it here now? Also yes.
+- For mod developers
+  - Added a new generic `transform` behavior.
+  - The `when` property can now be built with many conditions combined with simple boolean logic.
+  - Read the mod's [README on GitHub](https://github.com/SecretOnline/tiny-flowers#Behaviors) for more details.
 
 ### Changed
 

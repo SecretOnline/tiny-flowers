@@ -3,10 +3,7 @@ package co.secretonline.tinyflowers.datagen.mods;
 import co.secretonline.tinyflowers.TinyFlowers;
 import co.secretonline.tinyflowers.data.TinyFlowerData;
 import co.secretonline.tinyflowers.data.TinyFlowerResources;
-import co.secretonline.tinyflowers.data.behavior.Behavior;
-import co.secretonline.tinyflowers.data.behavior.SturdyPlacementBehavior;
-import co.secretonline.tinyflowers.data.behavior.TransformDayNightBehavior;
-import co.secretonline.tinyflowers.data.behavior.TransformWeatherBehavior;
+import co.secretonline.tinyflowers.data.behavior.*;
 import co.secretonline.tinyflowers.tags.ModBlockTags;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -301,36 +298,8 @@ public class Flower {
 			return this;
 		}
 
-		public Builder addTransformDayNightBehavior(TransformDayNightBehavior.When when, Identifier turnsInto) {
-			return this.addTransformDayNightBehavior(when, turnsInto, 0, null, null);
-		}
-
-		public Builder addTransformDayNightBehavior(TransformDayNightBehavior.When when, Identifier turnsInto,
-																								int particleColor, @Nullable SoundEvent soundEventLong, @Nullable SoundEvent soundEventShort) {
-			Optional<Identifier> longOptional = (soundEventLong == null ? Optional.empty()
-				: Optional.of(soundEventLong.location()));
-			Optional<Identifier> shortOptional = (soundEventShort == null ? Optional.empty()
-				: Optional.of(soundEventShort.location()));
-
-			this.behaviors.add(new TransformDayNightBehavior(when, turnsInto, particleColor,
-				longOptional, shortOptional));
-
-			return this;
-		}
-
-		public Builder addTransformWeatherBehavior(TransformWeatherBehavior.When when, Identifier turnsInto) {
-			return this.addTransformWeatherBehavior(when, turnsInto, 0, null, null);
-		}
-
-		public Builder addTransformWeatherBehavior(TransformWeatherBehavior.When when, Identifier turnsInto,
-																							 int particleColor, @Nullable SoundEvent soundEventLong, @Nullable SoundEvent soundEventShort) {
-			Optional<Identifier> longOptional = (soundEventLong == null ? Optional.empty()
-				: Optional.of(soundEventLong.location()));
-			Optional<Identifier> shortOptional = (soundEventShort == null ? Optional.empty()
-				: Optional.of(soundEventShort.location()));
-
-			this.behaviors.add(new TransformWeatherBehavior(when, turnsInto, particleColor,
-				longOptional, shortOptional));
+		public Builder addTransformBehavior(TransformBehavior behavior) {
+			this.behaviors.add(behavior);
 
 			return this;
 		}

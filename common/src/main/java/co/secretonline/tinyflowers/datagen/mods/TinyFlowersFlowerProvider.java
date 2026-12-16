@@ -1,8 +1,10 @@
 package co.secretonline.tinyflowers.datagen.mods;
 
 import java.util.List;
+import java.util.Optional;
 
 import co.secretonline.tinyflowers.TinyFlowers;
+import co.secretonline.tinyflowers.data.behavior.TransformBehavior;
 import co.secretonline.tinyflowers.data.behavior.TransformDayNightBehavior.When;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -88,8 +90,11 @@ public class TinyFlowersFlowerProvider extends FlowerProvider {
 				.layers(TinyFlowers.id("tiny_closed_eyeblossom"))
 				.untintedStem()
 				.stemTexture(TinyFlowers.id("tiny_eyeblossom_stem"))
-				.addTransformDayNightBehavior(When.NIGHT, TinyFlowers.id("tiny_open_eyeblossom"), 16545810,
-					SoundEvents.EYEBLOSSOM_OPEN_LONG, SoundEvents.EYEBLOSSOM_OPEN)
+				.addTransformBehavior(new TransformBehavior(
+						new TransformBehavior.When.WhenDayNight(TransformBehavior.When.WhenDayNight.Time.NIGHT),
+						TinyFlowers.id("tiny_open_eyeblossom"),
+						Optional.of(new TransformBehavior.ParticleDefinition.Trail(16545810)),
+						Optional.of(new TransformBehavior.Sounds(SoundEvents.EYEBLOSSOM_OPEN_LONG.location(), SoundEvents.EYEBLOSSOM_OPEN.location()))))
 				.build(),
 			Flower.Builder
 				.ofCustom(TinyFlowers.id("tiny_open_eyeblossom"), Identifier.withDefaultNamespace("open_eyeblossom"))
@@ -99,8 +104,11 @@ public class TinyFlowersFlowerProvider extends FlowerProvider {
 				.customModel(TinyFlowers.id("garden_double_untinted_glow"))
 				.untintedStem()
 				.stemTexture(TinyFlowers.id("tiny_eyeblossom_stem"))
-				.addTransformDayNightBehavior(When.DAY, TinyFlowers.id("tiny_closed_eyeblossom"), 6250335,
-					SoundEvents.EYEBLOSSOM_CLOSE_LONG, SoundEvents.EYEBLOSSOM_CLOSE)
+				.addTransformBehavior(new TransformBehavior(
+					new TransformBehavior.When.WhenDayNight(TransformBehavior.When.WhenDayNight.Time.DAY),
+					TinyFlowers.id("tiny_closed_eyeblossom"),
+					Optional.of(new TransformBehavior.ParticleDefinition.Trail(6250335)),
+					Optional.of(new TransformBehavior.Sounds(SoundEvents.EYEBLOSSOM_CLOSE_LONG.location(), SoundEvents.EYEBLOSSOM_CLOSE.location()))))
 				.build(),
 			Flower.Builder
 				.ofCustom(TinyFlowers.id("tiny_wither_rose"), Identifier.withDefaultNamespace("wither_rose"))

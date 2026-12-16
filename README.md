@@ -51,11 +51,123 @@ interface TinyFlowerData {
   /** Optional. A list of behaviours for this tiny flower type. */
   behaviors?: Behavior[];
 }
+```
 
+##### Behaviors
+
+Behaviors are opt-in features that affect how the flower behaves. At the moment the only defined behaviors are:
+
+- Transform: Change to a new Tiny Flower when a condition is met.
+- Sturdy Placement: Allow the Tiny Flower to be placed on any block that can support it based on the hitbox.
+
+```ts
 type Behavior =
-  | TransformDayNightBehavior
-  | TransformWeatherBehavior
-  | SturdyPlacementBehavior;
+  | TransformBehavior
+  | SturdyPlacementBehavior
+  // See expandable section below for definitions for the deprecated behaviors.
+  | DeprecatedBehavior;
+
+/** Turns this tiny flower into another when a specific condition is met. */
+interface TransformBehavior {
+  type: "transform";
+  /** When the transformation is allowed to take place. */
+  when: When;
+  /** Identifier of a tiny flower type to turn into when a tick is received. */
+  turns_into: Identifier;
+  /** Optional. Particles to spawn when transforming. */
+  particles?: Particles;
+  /** Optional. Sounds to play when transforming. */
+  sounds?: Sounds;
+}
+
+type When =
+  | WhenNot
+  | WhenOr
+  | WhenAnd
+  | WhenDayNight
+  | WhenPrecipitation
+  | WhenMoonPhase;
+
+interface WhenNot {
+  type: "not";
+  /** Condition to check. Passes if it does not pass. */
+  condition: When;
+}
+
+interface WhenOr {
+  type: "or";
+  /** Conditions to check. Passes if any passes. */
+  conditions: When[];
+}
+
+interface WhenAnd {
+  type: "and";
+  /** Conditions to check. Passes only if all pass. */
+  conditions: When[];
+}
+
+interface WhenDayNight {
+  type: "day_night";
+  /** When to perform the transformation. If the dimension does not have a day/night cycle, no transformation happens. */
+  time: "day" | "night";
+}
+
+interface WhenPrecipitation {
+  type: "precipitation";
+  /** When to perform the transformation. If the dimension does not have weather, no transformation happens. */
+  precipitation: /** When it is raining/snowing across the world, regardless of position/biome. */
+    | "any"
+    /** When it is thundering across the world, regardless of position/biome. */
+    | "thunderstorm"
+    /** When the current block is receiving direct rainfall. */
+    | "rain_at"
+    /** When the current block is receiving direct snowfall. */
+    | "snow_at";
+}
+
+interface WhenMoonPhase {
+  type: "moon_phase";
+  /** When to perform the transformation. If the dimension does not have a moon cycle, it will default to "full_moon". */
+  phase:
+    | "full_moon"
+    | "waning_gibbous"
+    | "third_quarter"
+    | "waning_crescent"
+    | "new_moon"
+    | "waxing_crescent"
+    | "first_quarter"
+    | "waxing_gibbous";
+}
+
+type Particles = TrailParticles;
+
+interface TrailParticles {
+  type: "trail";
+  /** Packed RGB value of the particle colour. */
+  particle_color: number;
+}
+
+interface Sounds {
+  /** ID of the sound event that plays when the transformation happens due to a random tick. */
+  sound_event_long: Identifier;
+  /** ID of the sound event that plays when the transformation happens due to a scheduled tick. */
+  sound_event_short: Identifier;
+}
+
+/** Allows placement on any sturdy block, similar to Leaf Litter.
+ *  */
+interface SturdyPlacementBehavior {
+  type: "sturdy_placement";
+}
+```
+
+<details>
+<summary>Deprecated behaviours</summary>
+
+These behaviours are deprecated and will be removed in a future version. At this stage I believe approximately 0 mods make use of them. The two transform behaviours have been superseded by the combined TransformBehavior.
+
+```ts
+type DeprecatedBehavior = TransformDayNightBehavior | TransformWeatherBehavior;
 
 /** Turns this tiny flower into another at a specific time of day. */
 interface TransformDayNightBehavior {
@@ -91,13 +203,9 @@ interface TransformWeatherBehavior {
   /** Optional. ID of the sound event that plays when this transformation happens due to a scheduled tick. */
   sound_event_short?: Identifier;
 }
-
-/** Allows placement on any sturdy block, similar to Leaf Litter.
- *  */
-interface SturdyPlacementBehavior {
-  type: "sturdy_placement";
-}
 ```
+
+</details>
 
 ```json
 {

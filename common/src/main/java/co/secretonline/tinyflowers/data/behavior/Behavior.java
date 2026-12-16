@@ -25,6 +25,7 @@ public interface Behavior {
 	Codec<Behavior> CODEC = new ExtraCodecs.LateBoundIdMapper<String, MapCodec<? extends Behavior>>()
 		.put("transform_day_night", TransformDayNightBehavior.MAP_CODEC)
 		.put("transform_weather", TransformWeatherBehavior.MAP_CODEC)
+		.put("transform", TransformBehavior.MAP_CODEC)
 		.put("sturdy_placement", SturdyPlacementBehavior.MAP_CODEC)
 		.codec(Codec.STRING)
 		.dispatch(Behavior::getMapCodec, (mapCodec) -> mapCodec);
