@@ -16,6 +16,10 @@ The versioning scheme is listed in the README.
 
 ## Unreleased - DATE
 
+### Added
+
+- Tiny Golden Dandelion
+
 ### Changed
 
 - Updated most flower textures to be smoother and less noisy.

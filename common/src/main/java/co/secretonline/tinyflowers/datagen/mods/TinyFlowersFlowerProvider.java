@@ -116,6 +116,12 @@ public class TinyFlowersFlowerProvider extends FlowerProvider {
 				.addSturdyPlacementBehavior()
 				.customModel(TinyFlowers.id("garden_low_untinted"))
 				.stemTexture(TinyFlowers.id("tiny_cactus_flower_stem"))
+				.build(),
+			Flower.Builder
+				.ofCustom(TinyFlowers.id("tiny_golden_dandelion"), Identifier.withDefaultNamespace("golden_dandelion"))
+				.stewEffectSeconds(MobEffects.SATURATION, 0.35)
+				.untintedStem()
+				.stemTexture(TinyFlowers.id("tiny_golden_dandelion_stem"))
 				.build());
 	}
 }
