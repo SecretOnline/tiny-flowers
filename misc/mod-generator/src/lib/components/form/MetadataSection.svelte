@@ -203,16 +203,6 @@
     }
   }
 
-  @media (min-width: 1072px) {
-    .metadata-section {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-template-areas:
-        "id version license icon"
-        "name name authors icon"
-        "description description authors icon";
-    }
-  }
-
   .metadata-icon .image-preview-label {
     flex-grow: 1;
   }

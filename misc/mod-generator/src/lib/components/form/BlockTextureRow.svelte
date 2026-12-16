@@ -16,6 +16,8 @@
     blockId: string;
     hasFileTexture: boolean;
     hasCreateTexture: boolean;
+    showIdentifier: boolean;
+    advanced: boolean;
     swatches?: string[];
     original?: File;
     onRemove?: () => void;
@@ -26,6 +28,8 @@
     blockId,
     hasFileTexture,
     hasCreateTexture,
+    showIdentifier,
+    advanced,
     swatches,
     original,
     onRemove,
@@ -34,7 +38,11 @@
 
   let isEditorOpen = $state(false);
   let columnCount = $derived(
-    4 + (hasCreateTexture ? 1 : 0) + (hasFileTexture || hasCreateTexture ? 2 : 0),
+    2 +
+      (showIdentifier ? 1 : 0) +
+      (advanced ? 1 : 0) +
+      (hasCreateTexture ? 1 : 0) +
+      (hasFileTexture || hasCreateTexture ? 2 : 0),
   );
 </script>
 
@@ -43,14 +51,18 @@
     <label class="visually-hidden" for="block_texture_{uid}_slot"
       >Texture slot</label
     >
-    <div class="inline-group">
-      <input
-        type="text"
-        class="text-input"
-        id="block_texture_{uid}_slot"
-        bind:value={entry.slot}
-      />
-    </div>
+    {#if advanced}
+      <div class="inline-group">
+        <input
+          type="text"
+          class="text-input"
+          id="block_texture_{uid}_slot"
+          bind:value={entry.slot}
+        />
+      </div>
+    {:else}
+      <code>{entry.slot}</code>
+    {/if}
   </td>
   <td>
     <label class="visually-hidden" for="block_texture_{uid}_source"
@@ -180,6 +192,7 @@
       {/if}
     </td>
   {/if}
+  {#if showIdentifier}
   <td>
     <label class="visually-hidden" for="block_texture_{uid}_reference"
       >Identifier</label
@@ -203,15 +216,19 @@
       {/if}
     </div>
   </td>
+  {/if}
+  {#if advanced}
   <td>
     <button
       class="button icon-button color-delete"
       type="button"
+      aria-label="Remove texture mapping"
       onclick={onRemove}
     >
       <Delete />
     </button>
   </td>
+  {/if}
   {#if hasFileTexture || hasCreateTexture}
     <td>
       {#if entry.texture.type !== "reference"}

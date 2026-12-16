@@ -4,7 +4,7 @@
   import {
     COLOR_POSITIONS,
     getTemplateColor,
-    TEXTURE_SIZE,
+    renderTemplateTexture,
   } from "../../flowerbedTemplates";
   import { delay } from "../../util";
   import Brush from "../icons/Brush.svelte";
@@ -44,21 +44,7 @@
       async () => {
         const loadingDelay = delay(150, signal);
 
-        const canvas = new OffscreenCanvas(TEXTURE_SIZE, TEXTURE_SIZE);
-        const ctx = canvas.getContext("2d");
-        if (!ctx) {
-          throw new Error("Unable to get canvas context");
-        }
-
-        for (const [i, positions] of positionsSnapshot.entries()) {
-          ctx.fillStyle = colorsSnapshot[i];
-          for (const [x, y] of positions) {
-            ctx.fillRect(x, y, 1, 1);
-          }
-        }
-
-        const png = await canvas.convertToBlob({ type: "image/png" });
-        const file = new File([png], "icon.png", { type: "image/png" });
+        const file = await renderTemplateTexture(template, colorsSnapshot);
 
         loadingDelay.then(
           () => {

@@ -382,6 +382,7 @@ export async function importOtherMod(
       titleCase(path);
 
     flowers.push({
+      key: crypto.randomUUID(),
       id: `${namespace}:tiny_${path}`,
       name: [{ language: "en_us", name: `Tiny ${originalName}` }],
       originalId: id,
@@ -403,7 +404,6 @@ export async function importOtherMod(
           },
         },
       ],
-      isExpanded: false,
       behaviors: [],
     });
   }

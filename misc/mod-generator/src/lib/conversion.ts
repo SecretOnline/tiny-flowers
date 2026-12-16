@@ -402,6 +402,7 @@ export function convertFilesToForm(files: AllFiles): FormState {
     }
 
     const item: CombinedFlowerData = {
+      key: crypto.randomUUID(),
       id: data.id,
       name: nameList,
       originalId: data.original_id,
@@ -415,7 +416,6 @@ export function convertFilesToForm(files: AllFiles): FormState {
       itemTexture,
       parentModel,
       blockTextures,
-      isExpanded: false,
     };
 
     state.flowers.push(item);

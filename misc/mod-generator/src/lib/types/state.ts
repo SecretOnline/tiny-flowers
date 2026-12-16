@@ -65,6 +65,7 @@ export interface ParentModelCustom {
 export type ParentModelType = ParentModelPrefix | ParentModelCustom;
 
 export interface CombinedFlowerData {
+  key: string;
   id: string;
   name: { language: string; name: string }[];
   originalId: string;
@@ -77,5 +78,4 @@ export interface CombinedFlowerData {
   originalItemTexture?: File;
   parentModel: ParentModelType;
   blockTextures: BlockTextureEntry[];
-  isExpanded: boolean;
 }

@@ -221,3 +221,24 @@ export function getTemplateColor(
     getDefaultTemplateColor(index, COLOR_POSITIONS[template]?.length ?? 0)
   );
 }
+
+export async function renderTemplateTexture(
+  template: TextureCreate["template"],
+  colors: TextureCreate["colors"],
+): Promise<File> {
+  const canvas = new OffscreenCanvas(TEXTURE_SIZE, TEXTURE_SIZE);
+  const ctx = canvas.getContext("2d");
+  if (!ctx) {
+    throw new Error("Unable to get canvas context");
+  }
+
+  for (const [i, positions] of (COLOR_POSITIONS[template] ?? []).entries()) {
+    ctx.fillStyle = getTemplateColor(template, colors, i);
+    for (const [x, y] of positions) {
+      ctx.fillRect(x, y, 1, 1);
+    }
+  }
+
+  const png = await canvas.convertToBlob({ type: "image/png" });
+  return new File([png], "icon.png", { type: "image/png" });
+}

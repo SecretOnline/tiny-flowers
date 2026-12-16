@@ -30,6 +30,8 @@ The versioning scheme is listed in the README.
 - Updated most flower textures to be smoother and less noisy.
   - I think these fit much better with the game's textures and look closer to Pink Petals and Wildflowers.
 - [Mod generator](https://tiny-flowers-generator.secretonline.co/)
+  - Rebuilt the UI of the mod generator form.
+  - Added autosave for form contents so refreshing no longer loses all progress.
   - Flower behaviors (transformations and sturdy placement) can be edited.
   - Upload buttons can be dragged/dropped to.
   - The "Tiny Flowers" texture template has been updated to be less noisy.

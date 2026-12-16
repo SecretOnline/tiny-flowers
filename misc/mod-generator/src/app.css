@@ -279,3 +279,20 @@ input:focus-visible + label.button:is(.file-input-facade, .icon-button),
     rotate: 360deg;
   }
 }
+
+.status-dot {
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background-color: #d97706;
+}
+
+.issue-list {
+  margin: 0;
+  padding-block: 0.5rem;
+  padding-inline: 1.75rem 0.5rem;
+  background: #fff7e6;
+  border: 2px solid #f0c36d;
+}
