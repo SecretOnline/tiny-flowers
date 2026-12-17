@@ -1,6 +1,6 @@
 <script lang="ts">
   import { dropzone } from "../../dropzone";
-  import type { ModMetadata } from "../../types/state";
+  import type { CombinedFlowerData, ModMetadata } from "../../types/state";
   import IconGenerator from "./ModIconGenerator.svelte";
   import Add from "../icons/Add.svelte";
   import Delete from "../icons/Delete.svelte";
@@ -11,9 +11,11 @@
   interface Props {
     metadata: ModMetadata;
     logo?: File;
+    flowers?: CombinedFlowerData[];
   }
 
-  let { metadata = $bindable(), logo = $bindable() }: Props = $props();
+  let { metadata = $bindable(), logo = $bindable(), flowers }: Props =
+    $props();
 
   function addAuthor() {
     metadata.authors.push("");
@@ -112,6 +114,7 @@
 
     <IconGenerator
       bind:image={logo}
+      {flowers}
       onGenerate={(file) => {
         metadata.icon = file;
       }}

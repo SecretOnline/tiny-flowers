@@ -6,6 +6,13 @@
   import grassOnly from "../../../assets/generator/grass-only.png";
   import stems from "../../../assets/generator/stems.png";
   import title from "../../../assets/generator/title-only.png";
+  import { renderTemplateTexture } from "../../flowerbedTemplates";
+  import {
+    flowerDisplayName,
+    flowerbedTextureSource,
+    type FlowerbedTextureSource,
+  } from "../../flowers";
+  import type { CombinedFlowerData } from "../../types/state";
   import { delay } from "../../util";
   import StyledColorPicker from "../color-picker/StyledColorPicker.svelte";
   import Image from "../icons/Image.svelte";
@@ -70,16 +77,55 @@
   interface Props {
     onGenerate?: (file: File) => void;
     image?: File;
+    flowers?: CombinedFlowerData[];
   }
 
-  let { onGenerate, image = $bindable() }: Props = $props();
+  let { onGenerate, image = $bindable(), flowers = [] }: Props = $props();
 
   let color = $state("#4CAA47DB");
 
-  let flower1 = $state<File>();
-  let flower2 = $state<File>();
-  let flower3 = $state<File>();
-  let flower4 = $state<File>();
+  type FlowerChoice = File | string | undefined;
+
+  let flowerChoices = $state<FlowerChoice[]>([
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ]);
+
+  let pickableFlowers = $derived(
+    flowers.filter((flower) => flowerbedTextureSource(flower)),
+  );
+
+  function chosenSource(choice: FlowerChoice) {
+    if (choice === undefined || choice instanceof File) {
+      return choice;
+    }
+    const flower = flowers.find((f) => f.key === choice);
+    return flower && flowerbedTextureSource(flower);
+  }
+
+  function choiceValue(choice: FlowerChoice) {
+    if (choice instanceof File) {
+      return "upload";
+    }
+    return pickableFlowers.some((f) => f.key === choice) ? choice : "";
+  }
+
+  async function getBitmapForSource(
+    source: FlowerbedTextureSource | undefined,
+    fallback: ImageBitmap,
+  ) {
+    if (!source) {
+      return fallback;
+    }
+    if (source instanceof File) {
+      return getBitmapForFile(source);
+    }
+    return window.createImageBitmap(
+      await renderTemplateTexture(source.template, source.colors),
+    );
+  }
 
   const bitmapPromiseMap = new WeakMap<File, Promise<ImageBitmap>>();
   function getBitmapForFile(file: File) {
@@ -210,12 +256,8 @@
 
     const colorSnapshot = $state.snapshot(color);
 
-    // Force references to the various files that are only accessed asynchronously
     $state.snapshot(image);
-    $state.snapshot(flower1);
-    $state.snapshot(flower2);
-    $state.snapshot(flower3);
-    $state.snapshot(flower4);
+    const flowerSources = flowerChoices.map(chosenSource);
 
     if (!image) {
       return;
@@ -236,8 +278,8 @@
         const imageBitmaps = await loadImageBitmapsPromise;
         const [flowerBitmap1, flowerBitmap2, flowerBitmap3, flowerBitmap4] =
           await Promise.all(
-            [flower1, flower2, flower3, flower4].map((file) =>
-              file ? getBitmapForFile(file) : imageBitmaps.defaultFlowers,
+            flowerSources.map((source) =>
+              getBitmapForSource(source, imageBitmaps.defaultFlowers),
             ),
           );
 
@@ -322,109 +364,60 @@
       </label>
       <StyledColorPicker bind:color />
     </div>
-    <div class="inline-group">
-      <span>Flower textures:</span>
-      <input
-        type="file"
-        class="visually-hidden"
-        id="generator-flower-1"
-        accept="image/*"
-        bind:files={
-          () => {
-            const dt = new DataTransfer();
-            if (flower1) {
-              dt.items.add(flower1);
+    <span>Flower textures:</span>
+    {#each flowerChoices as choice, i (i)}
+      <div class="inline-group">
+        <select
+          class="button flower-select"
+          aria-label="Flower {i + 1}"
+          value={choiceValue(choice)}
+          onchange={(event) => {
+            const value = event.currentTarget.value;
+            if (value !== "upload") {
+              flowerChoices[i] = value || undefined;
             }
-            return dt.files;
-          },
-          (newFiles) => {
-            flower1 = newFiles?.[0] ?? undefined;
-          }
-        }
-      />
-      <label use:dropzone class="button icon-button" for="generator-flower-1">
-        {#if flower1}
-          <Image />
-        {:else}
-          <ImageUpload />
-        {/if}
-      </label>
-      <input
-        type="file"
-        class="visually-hidden"
-        id="generator-flower-2"
-        accept="image/*"
-        bind:files={
-          () => {
-            const dt = new DataTransfer();
-            if (flower2) {
-              dt.items.add(flower2);
+          }}
+        >
+          <option value="">Default</option>
+          {#if choice instanceof File}
+            <option value="upload">{choice.name || "Uploaded file"}</option>
+          {/if}
+          {#each pickableFlowers as flower (flower.key)}
+            <option value={flower.key}>{flowerDisplayName(flower)}</option>
+          {/each}
+        </select>
+        <input
+          type="file"
+          class="visually-hidden"
+          id="generator-flower-{i + 1}"
+          accept="image/*"
+          bind:files={
+            () => {
+              const dt = new DataTransfer();
+              if (choice instanceof File) {
+                dt.items.add(choice);
+              }
+              return dt.files;
+            },
+            (newFiles) => {
+              flowerChoices[i] = newFiles?.[0] ?? undefined;
             }
-            return dt.files;
-          },
-          (newFiles) => {
-            flower2 = newFiles?.[0] ?? undefined;
           }
-        }
-      />
-      <label use:dropzone class="button icon-button" for="generator-flower-2">
-        {#if flower2}
-          <Image />
-        {:else}
-          <ImageUpload />
-        {/if}
-      </label>
-      <input
-        type="file"
-        class="visually-hidden"
-        id="generator-flower-3"
-        accept="image/*"
-        bind:files={
-          () => {
-            const dt = new DataTransfer();
-            if (flower3) {
-              dt.items.add(flower3);
-            }
-            return dt.files;
-          },
-          (newFiles) => {
-            flower3 = newFiles?.[0] ?? undefined;
-          }
-        }
-      />
-      <label use:dropzone class="button icon-button" for="generator-flower-3">
-        {#if flower3}
-          <Image />
-        {:else}
-          <ImageUpload />
-        {/if}
-      </label>
-      <input
-        type="file"
-        class="visually-hidden"
-        id="generator-flower-4"
-        accept="image/*"
-        bind:files={
-          () => {
-            const dt = new DataTransfer();
-            if (flower4) {
-              dt.items.add(flower4);
-            }
-            return dt.files;
-          },
-          (newFiles) => {
-            flower4 = newFiles?.[0] ?? undefined;
-          }
-        }
-      />
-      <label use:dropzone class="button icon-button" for="generator-flower-4">
-        {#if flower4}
-          <Image />
-        {:else}
-          <ImageUpload />
-        {/if}
-      </label>
-    </div>
+        />
+        <label
+          use:dropzone
+          class="button icon-button"
+          for="generator-flower-{i + 1}"
+          aria-label="Upload flower {i + 1} texture"
+        >
+          {#if choice instanceof File}
+            <Image />
+          {:else}
+            <ImageUpload />
+          {/if}
+        </label>
+      </div>
+    {/each}
   </div>
 {/if}
 
@@ -432,6 +425,11 @@
   .file-input-facade {
     flex-grow: 1;
     width: unset;
+    min-width: 0;
+  }
+
+  .flower-select {
+    flex-grow: 1;
     min-width: 0;
   }
 

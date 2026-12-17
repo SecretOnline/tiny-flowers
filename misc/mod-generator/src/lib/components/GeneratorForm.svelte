@@ -450,7 +450,11 @@
 
         <div hidden={selectedIndex >= 0}>
           {#key resetCount}
-            <MetadataSection bind:metadata={formState.metadata} bind:logo />
+            <MetadataSection
+              bind:metadata={formState.metadata}
+              bind:logo
+              flowers={formState.flowers}
+            />
           {/key}
         </div>
 

@@ -2,6 +2,7 @@ import type {
   BlockTextureEntry,
   CombinedFlowerData,
   FormState,
+  TextureCreate,
   TextureType,
 } from "./types/state";
 
@@ -175,4 +176,23 @@ export function flowerDisplayName(flower: CombinedFlowerData) {
     flower.id ||
     (flower.isSegmented ? "New segmented flower" : "New flower")
   );
+}
+
+export type FlowerbedTextureSource =
+  | File
+  | Pick<TextureCreate, "template" | "colors">;
+
+export function flowerbedTextureSource(
+  flower: CombinedFlowerData,
+): FlowerbedTextureSource | undefined {
+  const texture = flower.blockTextures.find(
+    (entry) => entry.slot === "flowerbed",
+  )?.texture;
+  if (!texture || texture.type === "reference") {
+    return undefined;
+  }
+  if (texture.type === "create") {
+    return { template: texture.template, colors: [...texture.colors] };
+  }
+  return texture.file;
 }
