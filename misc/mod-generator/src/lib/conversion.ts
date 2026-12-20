@@ -255,7 +255,7 @@ export function convertFormToFiles(state: FormState): AllFiles {
     }
   }
 
-  value.fabricModJson.depends.tiny_flowers = `>=${minimumVersion(value.data)}`;
+  value.fabricModJson.depends.tiny_flowers = `>=${minimumVersion(value)}`;
 
   return value;
 }
@@ -458,7 +458,7 @@ function buildModsToml(files: AllFiles): string {
     `[[dependencies.${json.id}]]`,
     'modId = "tiny_flowers"',
     'type="required"',
-    `versionRange = "[${minimumVersion(files.data)},)"`,
+    `versionRange = "[${minimumVersion(files)},)"`,
   ];
 
   return lines.join("\n");

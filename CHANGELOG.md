@@ -24,6 +24,7 @@ The versioning scheme is listed in the README.
   - Added a new generic `transform` behavior.
   - The `when` property can now be built with many conditions combined with simple boolean logic.
   - Read the mod's [README on GitHub](https://github.com/SecretOnline/tiny-flowers#Behaviors) for more details.
+  - New `garden_leaf_litter_untinted_*` and `garden_low_*` models.
 
 ### Changed
 
