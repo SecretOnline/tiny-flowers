@@ -21,8 +21,7 @@ public class NeoForgeModFlowerDataProvider extends JsonCodecProvider<TinyFlowerD
 			PackOutput.Target.DATA_PACK,
 			Registries.elementsDirPath(ModRegistries.TINY_FLOWER),
 			TinyFlowerData.CODEC,
-			lookupProvider,
-			modData.getModId());
+			lookupProvider);
 
 		this.modData = modData;
 	}

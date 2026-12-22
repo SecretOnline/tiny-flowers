@@ -21,7 +21,7 @@ public class NeoForgeDefaultModelProvider extends ModelProvider {
 		Direction.SOUTH, Direction.WEST, };
 
 	public NeoForgeDefaultModelProvider(PackOutput output) {
-		super(output, TinyFlowers.MOD_ID);
+		super(output);
 	}
 
 	@Override

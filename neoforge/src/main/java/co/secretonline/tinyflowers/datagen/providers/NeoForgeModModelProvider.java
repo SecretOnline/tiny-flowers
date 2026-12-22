@@ -11,7 +11,7 @@ public class NeoForgeModModelProvider extends ModelProvider implements PartialMo
 	private final FlowerProvider modData;
 
 	public NeoForgeModModelProvider(FlowerProvider modData, PackOutput output) {
-		super(output, modData.getModId());
+		super(output);
 
 		this.modData = modData;
 	}

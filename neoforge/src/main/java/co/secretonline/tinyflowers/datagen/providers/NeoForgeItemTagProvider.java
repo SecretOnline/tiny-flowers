@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class NeoForgeItemTagProvider extends ItemTagsProvider {
 	public NeoForgeItemTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-		super(output, lookupProvider, TinyFlowers.MOD_ID);
+		super(output, lookupProvider);
 	}
 
 	@Override
