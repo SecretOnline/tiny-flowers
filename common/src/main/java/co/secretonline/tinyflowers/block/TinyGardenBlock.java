@@ -61,7 +61,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 					Block.box(8.0, 0.0, 8.0, 16.0, 3.0, 16.0),
 					Block.box(8.0, 0.0, 0.0, 16.0, 3.0, 8.0),
 					Block.box(0.0, 0.0, 0.0, 8.0, 3.0, 8.0),
-					Block.box(0.0, 0.0, 8.0, 8.0, 3.0, 16.0)
+				Block.box(0.0, 0.0, 8.0, 8.0, 3.0, 16.0)
 			};
 			VoxelShape voxelShape = Shapes.empty();
 
@@ -78,7 +78,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 	public TinyGardenBlock(Properties settings) {
 		super(settings);
 		this.registerDefaultState(this.stateDefinition.any()
-				.setValue(FACING, Direction.NORTH));
+			.setValue(FACING, Direction.NORTH));
 	}
 
 	@Override
@@ -105,9 +105,9 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 		@NonNull BlockState blockState2,
 		@NonNull RandomSource randomSource) {
 		return !blockState.canSurvive(levelReader, blockPos)
-				? Blocks.AIR.defaultBlockState()
-				: super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2,
-						randomSource);
+			? Blocks.AIR.defaultBlockState()
+			: super.updateShape(blockState, levelReader, scheduledTickAccess, blockPos, direction, blockPos2, blockState2,
+			randomSource);
 	}
 
 	@Override
@@ -152,7 +152,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 	@Override
 	public @NonNull VoxelShape getShape(BlockState state, @NonNull BlockGetter world, @NonNull BlockPos pos, @NonNull CollisionContext context) {
 		return FACING_AND_AMOUNT_TO_SHAPE.apply(state.getValue(FACING),
-				getFlowerBitmap(world, pos));
+			getFlowerBitmap(world, pos));
 	}
 
 	@Override
@@ -184,7 +184,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 			}
 
 			return this.defaultBlockState()
-					.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+				.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
 		}
 
 		// Ensure the tiny flower type we're placing can be placed on top of the
@@ -219,7 +219,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 			// We need to convert the segmented block to a garden block
 			// and then add the flower variant to it.
 			BlockState newBlockState = ModBlocks.TINY_GARDEN_BLOCK.get().defaultBlockState()
-					.setValue(TinyGardenBlock.FACING, blockState.getValue(BlockStateProperties.HORIZONTAL_FACING));
+				.setValue(TinyGardenBlock.FACING, blockState.getValue(BlockStateProperties.HORIZONTAL_FACING));
 
 			TinyFlowerData originalSegmentedData = TinyFlowerData.findByOriginalBlock(registryAccess, currentBlock);
 			if (originalSegmentedData == null) {
@@ -250,7 +250,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 			// Item is a valid tiny flower block item, but there's no block yet.
 			// Place a new garden with the flower variant.
 			return this.defaultBlockState()
-					.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
+				.setValue(FACING, blockPlaceContext.getHorizontalDirection().getOpposite());
 		}
 	}
 
@@ -301,12 +301,23 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 		if (!gardenBlockEntity.addFlower(randomId)) {
 			// Drop an item based on the variants in the garden. At this stage we can assume
 			// that the garden is full.
-			ItemStack stack = new ItemStack(
-				BuiltInRegistries.ITEM.wrapAsHolder(ModItems.TINY_FLOWER_ITEM.get()),
-				1,
-				DataComponentPatch.builder()
-					.set(ModComponents.TINY_FLOWER.get(), new TinyFlowerComponent(randomId))
-					.build());
+
+			TinyFlowerData flowerData = TinyFlowerData.findById(serverLevel.registryAccess(), randomId);
+			if (flowerData == null) {
+				// This shouldn't happen due to the list of identifiers filtering out nulls earlier
+				return;
+			}
+
+			ItemStack stack = flowerData.isSegmentable()
+				? new ItemStack(
+						BuiltInRegistries.ITEM.getValue(flowerData.originalId()),
+						1)
+				: new ItemStack(
+						BuiltInRegistries.ITEM.wrapAsHolder(ModItems.TINY_FLOWER_ITEM.get()),
+						1,
+						DataComponentPatch.builder()
+							.set(ModComponents.TINY_FLOWER.get(), new TinyFlowerComponent(randomId))
+							.build());
 
 			popResource(serverLevel, blockPos, stack);
 		}
@@ -364,9 +375,9 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 		}
 
 		return (gardenBlockEntity.getFlower(0) != null ? 1 : 0) +
-				(gardenBlockEntity.getFlower(1) != null ? 2 : 0) +
-				(gardenBlockEntity.getFlower(2) != null ? 4 : 0) +
-				(gardenBlockEntity.getFlower(3) != null ? 8 : 0);
+			(gardenBlockEntity.getFlower(1) != null ? 2 : 0) +
+			(gardenBlockEntity.getFlower(2) != null ? 4 : 0) +
+			(gardenBlockEntity.getFlower(3) != null ? 8 : 0);
 	}
 
 	@Nullable
