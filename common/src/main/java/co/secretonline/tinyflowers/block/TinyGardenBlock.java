@@ -280,7 +280,8 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 
 	@Override
 	public boolean isBonemealSuccess(Level level, @NonNull RandomSource randomSource, @NonNull BlockPos blockPos, @NonNull BlockState blockState, @NonNull BonemealSource bonemealSource) {
-		return level.getBlockEntity(blockPos) instanceof TinyGardenBlockEntity;
+		return bonemealSource != BonemealSource.MOB
+			&& level.getBlockEntity(blockPos) instanceof TinyGardenBlockEntity;
 	}
 
 	@Override
