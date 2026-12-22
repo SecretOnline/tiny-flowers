@@ -22,27 +22,14 @@ The versioning scheme is listed in the README.
   - Should this have been added when 26.1 released? Yes. Is it here now? Also yes.
 - For mod developers
   - Added a new generic `transform` behavior.
-  - The `when` property can now be built with many conditions combined with simple boolean logic.
-  - Read the mod's [README on GitHub](https://github.com/SecretOnline/tiny-flowers#Behaviors) for more details.
+    - The `when` property can now be built with many conditions combined with simple boolean logic.
+    - Read the mod's [README on GitHub](https://github.com/SecretOnline/tiny-flowers#Behaviors) for more details.
   - New `garden_leaf_litter_untinted_*` and `garden_low_*` models.
 
 ### Changed
 
 - Updated most flower textures to be smoother and less noisy.
   - I think these fit much better with the game's textures and look closer to Pink Petals and Wildflowers.
-- [Mod generator](https://tiny-flowers-generator.secretonline.co/)
-  - Rebuilt the UI of the mod generator form.
-  - Added autosave for form contents so refreshing no longer loses all progress.
-  - Flower behaviors (transformations and sturdy placement) can be edited.
-  - Upload buttons can be dragged/dropped to.
-  - The "Tiny Flowers" texture template has been updated to be less noisy.
-  - Added larger editor interface for templated textures.
-  - Added editor option for flower textures.
-    - The editor is still very basic, and likely doesn't play nice on mobile.
-  - Try find non-Tiny flowers in uploaded mods to pre-populate the form with new flowers.
-    - Candidate flowers are anything in the `#small_flowers` item tag, or in the `#bee_food` item tag but not in `#leaves`.
-    - This may have false positives, but they can easily be removed during editing.
-  - The minimum required version of Tiny Flowers is now set based on features used within the mod.
 
 ### Deprecated
 
@@ -55,10 +42,25 @@ The versioning scheme is listed in the README.
 - Fixed bonemealing causing 4 of a flower to drop instead of 1.
 - Fixed bonemealing segmentable flowers (Pink Petals, Wildflowers, etc.) in Tiny Flowers blocks causing unusable items to be dropped.
 - Prevented Bees from being able to "bonemeal" Tiny Flowers, causing items to be everywhere.
-- [Mod generator](https://tiny-flowers-generator.secretonline.co/)
-  - Fixed templated textures not saving correctly.
-  - Fixed uploaded images exporting with the wrong identifier.
-  - Fixed segmented flowers using the flowerbed model having incorrect stem textures and having no potted model.
+
+### [Mod generator](https://tiny-flowers-generator.secretonline.co/)
+
+- Rebuilt the UI of the mod generator form.
+- Added autosave for form contents so refreshing no longer loses all progress.
+- Flower behaviors (transformations and sturdy placement) can be edited.
+- Upload buttons can be dragged/dropped to.
+- The "Tiny Flowers" texture template has been updated to be less noisy.
+- Added larger editor interface for templated textures.
+- Added editor option for flower textures.
+  - The editor is still very basic, and likely doesn't play nice on mobile.
+- Try find non-Tiny flowers in uploaded mods to pre-populate the form with new flowers.
+  - Candidate flowers are anything in the `#small_flowers` item tag, or in the `#bee_food` item tag but not in `#leaves`.
+  - Segmentable flowers are detected based on whether they have models using a `flower_amount` or `segment_amount` property.
+  - This may have false positives, but they can easily be removed during editing.
+- The minimum required version of Tiny Flowers is now set based on features used within the mod.
+- Fixed templated textures not saving correctly.
+- Fixed uploaded images exporting with the wrong identifier.
+- Fixed segmented flowers using the flowerbed model having incorrect stem textures and having no potted model.
 
 ## v2.1.1 - 2026-11-28
 
