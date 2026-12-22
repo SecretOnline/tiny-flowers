@@ -24,6 +24,7 @@ public class FabricBlockTagProvider extends FabricTagsProvider.BlockTagsProvider
 		tag(BlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
 		tag(BlockTags.BEE_ATTRACTIVE).add(ModBlocks.TINY_GARDEN_KEY);
 		tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_KEY);
+		tag(ConventionalBlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
 
 		tag(ModBlockTags.SUPPORTS_VEGETATION).forceAddTag(BlockTags.SUPPORTS_VEGETATION);
 

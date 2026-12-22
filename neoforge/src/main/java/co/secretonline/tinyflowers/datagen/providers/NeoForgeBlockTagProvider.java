@@ -15,7 +15,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class NeoForgeBlockTagProvider extends BlockTagsProvider {
 	public NeoForgeBlockTagProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider) {
-		super(output, lookupProvider);
+		super(output, lookupProvider, TinyFlowers.MOD_ID);
 	}
 
 	@Override
@@ -23,6 +23,7 @@ public class NeoForgeBlockTagProvider extends BlockTagsProvider {
 		this.tag(BlockTags.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
 		this.tag(BlockTags.BEE_ATTRACTIVE).add(ModBlocks.TINY_GARDEN_KEY);
 		this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_KEY);
+		this.tag(Tags.Blocks.FLOWERS).add(ModBlocks.TINY_GARDEN_KEY);
 
 		tag(ModBlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.SUPPORTS_VEGETATION);
 
