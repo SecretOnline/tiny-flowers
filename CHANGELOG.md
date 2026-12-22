@@ -52,6 +52,7 @@ The versioning scheme is listed in the README.
 ### Fixed
 
 - Fixed flowers not transforming in dimensions in which Eyeblossoms to not transform.
+- Fixed bonemealing causing 4 of a flower to drop instead of 1.
 - [Mod generator](https://tiny-flowers-generator.secretonline.co/)
   - Fixed templated textures not saving correctly.
   - Fixed uploaded images exporting with the wrong identifier.

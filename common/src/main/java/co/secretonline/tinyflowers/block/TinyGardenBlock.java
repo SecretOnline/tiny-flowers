@@ -303,7 +303,7 @@ public class TinyGardenBlock extends BaseEntityBlock implements BonemealableBloc
 			// that the garden is full.
 			ItemStack stack = new ItemStack(
 				BuiltInRegistries.ITEM.wrapAsHolder(ModItems.TINY_FLOWER_ITEM.get()),
-				4,
+				1,
 				DataComponentPatch.builder()
 					.set(ModComponents.TINY_FLOWER.get(), new TinyFlowerComponent(randomId))
 					.build());
