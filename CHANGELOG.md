@@ -38,11 +38,15 @@ The versioning scheme is listed in the README.
 
 ### Fixed
 
-- Fixed flowers not transforming in dimensions in which Eyeblossoms to not transform.
+- Fixed flowers not transforming in dimensions in which Eyeblossoms do not transform.
 - Fixed bonemealing causing 4 of a flower to drop instead of 1.
 - Fixed bonemealing segmentable flowers (Pink Petals, Wildflowers, etc.) in Tiny Flowers blocks causing unusable items to be dropped.
-- (26.3+) Prevented Bees from being able to "bonemeal" Tiny Flowers, causing items to be everywhere.
-  - In earlier versions, the game does not distinguish between a mob "bonemealing" vs another interaction source.
+- Fixed some other mods causing Tiny Flowers to duplicate as if bonemealed.
+  - Botania (Agricarnation)
+  - Farmer's Delight (Rich Soil)
+- (26.3+) Prevented mobs from being able to "bonemeal" Tiny Flowers, causing items to be everywhere.
+  - This doesn't happen in vanilla, as Bees have their own allowed blocks tag (which this mod does not add to).
+  - This only applies to 26.3 and up due to the game not differentiating between an interaction and a mob triggering the growth.
 
 ### [Mod generator](https://tiny-flowers-generator.secretonline.co/)
 

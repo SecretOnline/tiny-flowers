@@ -9,7 +9,7 @@ import net.minecraft.world.level.block.Block;
 public class ModBlockTags {
 	public static final TagKey<Block> SUPPORTS_VEGETATION = create(TinyFlowers.id("supports_vegetation"));
 
-	private static TagKey<Block> create(final Identifier id) {
+	public static TagKey<Block> create(final Identifier id) {
 		return TagKey.create(Registries.BLOCK, id);
 	}
 }

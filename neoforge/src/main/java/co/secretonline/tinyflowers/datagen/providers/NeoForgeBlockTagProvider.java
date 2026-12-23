@@ -5,6 +5,7 @@ import co.secretonline.tinyflowers.block.ModBlocks;
 import co.secretonline.tinyflowers.tags.ModBlockTags;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
@@ -24,5 +25,9 @@ public class NeoForgeBlockTagProvider extends BlockTagsProvider {
 		this.tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_KEY);
 
 		tag(ModBlockTags.SUPPORTS_VEGETATION).addTag(BlockTags.SUPPORTS_VEGETATION);
+
+		// Compat
+		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("farmersdelight", "unaffected_by_rich_soil"))).add(ModBlocks.TINY_GARDEN_KEY);
+		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("botania", "agricarnation/growth_excluded"))).add(ModBlocks.TINY_GARDEN_KEY);
 	}
 }

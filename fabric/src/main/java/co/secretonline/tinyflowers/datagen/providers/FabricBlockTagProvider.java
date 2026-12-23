@@ -8,7 +8,10 @@ import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricTagsProvider;
 import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBlockTags;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.Block;
 import org.jspecify.annotations.NonNull;
 
 public class FabricBlockTagProvider extends FabricTagsProvider.BlockTagsProvider {
@@ -23,6 +26,9 @@ public class FabricBlockTagProvider extends FabricTagsProvider.BlockTagsProvider
 		tag(BlockTags.INSIDE_STEP_SOUND_BLOCKS).add(ModBlocks.TINY_GARDEN_KEY);
 
 		tag(ModBlockTags.SUPPORTS_VEGETATION).forceAddTag(BlockTags.SUPPORTS_VEGETATION);
-	}
 
+		// Compat
+		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("farmersdelight", "unaffected_by_rich_soil"))).add(ModBlocks.TINY_GARDEN_KEY);
+		tag(ModBlockTags.create(Identifier.fromNamespaceAndPath("botania", "agricarnation/growth_excluded"))).add(ModBlocks.TINY_GARDEN_KEY);
+	}
 }
