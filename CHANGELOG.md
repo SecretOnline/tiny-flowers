@@ -16,6 +16,8 @@ The versioning scheme is listed in the README.
 
 ## Unreleased - DATE
 
+## v2.2.0 - 2026-12-23
+
 ### Added
 
 - Tiny Golden Dandelion
